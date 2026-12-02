@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block titre %}Mes créneaux{% endblock %}
+{% block contenu %}
+<div class="container py-4 py-md-5" style="max-width:880px">
+  <div class="d-flex flex-wrap align-items-end gap-3 mb-4">
+    <div class="me-auto">
+      <h1 class="mb-1">Mes créneaux</h1>
+      <p class="texte-doux mb-0">Mardi, de 8 h à 14 h, séances de 30 minutes.</p>
+    </div>
+    <form method="post" class="m-0" data-attente>
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary"><span class="spinner-border" aria-hidden="true"></span>
+        <i class="bi bi-calendar-plus" aria-hidden="true"></i>Ouvrir les 8 prochains mardis</button>
+    </form>
+  </div>
+
+  {% for jour, creneaux in jours %}
+    <details class="jour carte mb-3" {% if forloop.counter <= 2 %}open{% endif %}>
+      <summary class="h5 mb-0">{{ jour|date:"l j F" }}</summary>
+      <div class="mt-2">
+        {% for c in creneaux %}
+          <div class="ligne">
+            <span class="heure">{{ c.debut|date:"G \h i" }}</span>
+            {% if c.actif %}
+              {% include "rendezvous/_statut.html" with rdv=c.actif %}
+              <span class="texte-doux">{{ c.actif.etudiant.get_full_name }}</span>
+            {% elif c.bloque %}
+              <span class="statut statut-bloque"><i class="bi bi-lock" aria-hidden="true"></i>Bloqué</span>
+            {% else %}
+              <span class="statut statut-libre"><i class="bi bi-circle" aria-hidden="true"></i>Libre</span>
+            {% endif %}
+            {% if not c.actif %}
+              <form method="post" action="{% url 'rendezvous:basculer' c.pk %}" class="ms-auto m-0">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-secondaire btn-sm">
+                  {% if c.bloque %}<i class="bi bi-unlock" aria-hidden="true"></i>Rouvrir{% else %}<i class="bi bi-lock" aria-hidden="true"></i>Bloquer{% endif %}
+                </button>
+              </form>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    </details>
+  {% empty %}
+    <div class="carte etat-vide">
+      <p class="mb-1">Aucun créneau ouvert.</p>
+      <p class="texte-doux mb-0">Cliquez sur « Ouvrir les 8 prochains mardis » pour que les étudiants puissent réserver.</p>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

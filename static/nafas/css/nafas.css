@@ -171,3 +171,42 @@ h1, .h1 { font-size: clamp(1.75rem, 1.2rem + 2vw, 2.5rem); }
 
 .pied-page { border-top: 1px solid #E6E2D8; font-size: .875rem; }
 body.brume { --bs-body-bg: var(--nafas-brume); background: var(--nafas-brume); }
+
+/* --- Rendez-vous ---------------------------------------------------------------- */
+/* Créneaux : boutons radio stylés, zone tactile ≥ 48 px, espacés (NN/g Touch Target) */
+.grille-creneaux { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: .6rem; }
+.choix-creneau { position: relative; }
+.choix-creneau input { position: absolute; opacity: 0; inset: 0; pointer-events: none; } /* le clic va au libellé */
+.choix-creneau label {
+  min-height: 48px; display: grid; place-items: center; cursor: pointer;
+  background: #fff; border: 1.5px solid #C9D6D0; border-radius: 14px; font-size: 1rem;
+  transition: background .15s, border-color .15s;
+}
+.choix-creneau label:hover { border-color: var(--nafas-sauge); }
+.choix-creneau input:checked + label { background: var(--nafas-menthe); border-color: var(--nafas-sauge); font-weight: 500; }
+.choix-creneau input:checked + label::before { content: "✓ "; white-space: pre; }
+.choix-creneau input:focus-visible + label { outline: 3px solid var(--nafas-sauge); outline-offset: 2px; }
+
+/* Barre d'envoi qui reste visible pendant le défilement */
+.barre-envoi {
+  position: sticky; bottom: 0; z-index: 10; margin: 1.5rem -1rem 0; padding: .9rem 1rem;
+  background: rgba(247, 245, 240, .95); backdrop-filter: blur(6px); border-top: 1px solid #E6E2D8;
+}
+@media (max-width: 767.98px) { .barre-envoi { bottom: 60px; } }
+
+details.jour > summary { list-style: none; cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: .5rem; }
+details.jour > summary::-webkit-details-marker { display: none; }
+details.jour > summary::after { content: "\F282"; font-family: "bootstrap-icons"; margin-left: auto; transition: transform .2s; }
+details.jour[open] > summary::after { transform: rotate(180deg); }
+
+/* Statuts : couleur + libellé texte (jamais la couleur seule) */
+.statut { display: inline-flex; align-items: center; gap: .35rem; border-radius: 999px; padding: .3rem .8rem; font-size: .85rem; white-space: nowrap; }
+.statut-en_attente { background: #FBE3D3; color: var(--nafas-foret); }
+.statut-confirme { background: var(--nafas-menthe); color: var(--nafas-foret); }
+.statut-refuse { background: #F6DED8; color: #7A2E1F; }
+.statut-annule, .statut-bloque { background: #E9ECEA; color: var(--nafas-texte-doux); }
+.statut-libre { background: #fff; color: var(--nafas-sauge); border: 1px solid #C9D6D0; }
+
+.ligne { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; padding: .85rem 0; border-top: 1px solid #EEF1EF; }
+.ligne:first-child { border-top: 0; }
+.ligne .heure { font-weight: 500; min-width: 4.5rem; }

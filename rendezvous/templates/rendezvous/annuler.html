@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block titre %}Annuler un rendez-vous{% endblock %}
+{% block contenu %}
+{# Confirmation précise, boutons nommés par l'action, aucun choix par défaut (NN/g : Confirmation Dialogs) #}
+<div class="container py-5" style="max-width:560px">
+  <div class="carte">
+    <h1 class="h3">Annuler le rendez-vous du {{ rdv.creneau.debut|date:"l j F" }} à {{ rdv.creneau.debut|date:"G \h i" }} ?</h1>
+    <p class="texte-doux">
+      {% if user.est_psychiatre %}{{ rdv.etudiant.get_full_name }} sera prévenu{% else %}Le psychiatre sera prévenu{% endif %}
+      et le créneau redeviendra libre. Cette action ne peut pas être défaite.
+    </p>
+    <form method="post" class="d-flex flex-wrap gap-2 mt-4" data-attente>
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger"><span class="spinner-border" aria-hidden="true"></span>Annuler le rendez-vous</button>
+      <a class="btn btn-secondaire" href="{% url retour %}">Garder le rendez-vous</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

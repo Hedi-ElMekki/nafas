@@ -9,15 +9,33 @@
     <div class="col-md-6">
       <div class="carte h-100">
         <p class="etiquette mb-2">Demandes en attente</p>
-        <p class="texte-doux">Aucune demande pour le moment. Les nouvelles demandes des étudiants apparaîtront ici.</p>
-        <a class="btn btn-secondaire" href="{% url 'rendezvous:demandes' %}">Voir les rendez-vous</a>
+        {% if nb_en_attente %}
+          <p class="display-6 mb-1">{{ nb_en_attente }}</p>
+          <p class="texte-doux">demande{{ nb_en_attente|pluralize }} à confirmer ou refuser.</p>
+          <a class="btn btn-primary" href="{% url 'rendezvous:demandes' %}">Traiter les demandes</a>
+        {% else %}
+          <p class="texte-doux">Aucune demande pour le moment. Les nouvelles demandes des étudiants apparaîtront ici.</p>
+          <a class="btn btn-secondaire" href="{% url 'rendezvous:demandes' %}">Voir les rendez-vous</a>
+        {% endif %}
+        {% if prochains %}
+          <p class="etiquette mt-4 mb-1">Prochains rendez-vous confirmés</p>
+          {% for r in prochains %}
+            <div class="ligne"><span class="heure">{{ r.creneau.debut|date:"D j" }} · {{ r.creneau.debut|date:"G \h i" }}</span>{{ r.etudiant.get_full_name }}</div>
+          {% endfor %}
+        {% endif %}
       </div>
     </div>
     <div class="col-md-6">
       <div class="carte h-100">
         <p class="etiquette mb-2">Créneaux du mardi</p>
-        <p class="texte-doux">Aucun créneau ouvert. Générez les créneaux des prochains mardis pour que les étudiants puissent réserver.</p>
-        <a class="btn btn-primary" href="{% url 'rendezvous:creneaux' %}">Gérer mes créneaux</a>
+        {% if nb_creneaux %}
+          <p class="display-6 mb-1">{{ nb_libres }}</p>
+          <p class="texte-doux">créneau{{ nb_libres|pluralize:"x" }} libre{{ nb_libres|pluralize }} sur {{ nb_creneaux }} à venir.</p>
+          <a class="btn btn-secondaire" href="{% url 'rendezvous:creneaux' %}">Gérer mes créneaux</a>
+        {% else %}
+          <p class="texte-doux">Aucun créneau ouvert. Ouvrez les prochains mardis pour que les étudiants puissent réserver.</p>
+          <a class="btn btn-primary" href="{% url 'rendezvous:creneaux' %}">Gérer mes créneaux</a>
+        {% endif %}
       </div>
     </div>
   </div>

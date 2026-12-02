@@ -24,9 +24,15 @@
       <div class="carte h-100">
         <span class="icone" style="background:#FBE3D3"><i class="bi bi-calendar-heart" aria-hidden="true"></i></span>
         <h2 class="h5">Prochain rendez-vous</h2>
-        {# État vide : expliquer et proposer l'action (NN/g : Empty States) #}
-        <p class="texte-doux">Aucun rendez-vous prévu. Le psychiatre de l'institut reçoit le mardi, de 8 h à 14 h.</p>
-        <a class="btn btn-secondaire" href="{% url 'rendezvous:index' %}">Voir les créneaux</a>
+        {% if rdv %}
+          <p class="mb-2">{{ rdv.creneau.debut|date:"l j F" }} · {{ rdv.creneau.debut|date:"G \h i" }}</p>
+          <p>{% include "rendezvous/_statut.html" %}</p>
+          <a class="btn btn-secondaire" href="{% url 'rendezvous:index' %}">Voir le détail</a>
+        {% else %}
+          {# État vide : expliquer et proposer l'action (NN/g : Empty States) #}
+          <p class="texte-doux">Aucun rendez-vous prévu. Le psychiatre de l'institut reçoit le mardi, de 8 h à 14 h.</p>
+          <a class="btn btn-secondaire" href="{% url 'rendezvous:index' %}">Voir les créneaux</a>
+        {% endif %}
       </div>
     </div>
     <div class="col-md-4">

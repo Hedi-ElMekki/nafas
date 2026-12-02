@@ -1,0 +1,7 @@
+{# Pastille de statut : icône + libellé (la couleur n'est jamais seule) #}
+<span class="statut statut-{{ rdv.statut }}">
+  {% if rdv.statut == "en_attente" %}<i class="bi bi-hourglass-split" aria-hidden="true"></i>En attente de confirmation
+  {% elif rdv.statut == "confirme" %}<i class="bi bi-check-circle" aria-hidden="true"></i>Confirmé
+  {% elif rdv.statut == "refuse" %}<i class="bi bi-x-circle" aria-hidden="true"></i>Refusé
+  {% else %}<i class="bi bi-slash-circle" aria-hidden="true"></i>Annulé{% endif %}
+</span>

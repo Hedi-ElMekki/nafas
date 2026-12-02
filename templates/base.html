@@ -38,7 +38,7 @@
         <nav class="nav-principale d-none d-md-flex gap-1 me-auto" aria-label="Navigation principale">
           {% for entree in menu %}
             <a href="{{ entree.url }}" {% if entree.actif %}aria-current="page"{% endif %}>
-              <i class="bi {{ entree.icone }}" aria-hidden="true"></i>{{ entree.libelle }}
+              <i class="bi {{ entree.icone }}" aria-hidden="true"></i>{{ entree.libelle }}{% if entree.pastille %} <span class="pastille">{{ entree.pastille }}<span class="visually-hidden"> nouvelle(s) notification(s)</span></span>{% endif %}
             </a>
           {% endfor %}
         </nav>
@@ -88,7 +88,7 @@
     <nav class="onglets d-md-none" aria-label="Navigation principale">
       {% for entree in menu %}
         <a href="{{ entree.url }}" {% if entree.actif %}aria-current="page"{% endif %}>
-          <i class="bi {{ entree.icone }}" aria-hidden="true"></i>{{ entree.libelle }}
+          <i class="bi {{ entree.icone }}" aria-hidden="true"></i>{{ entree.libelle }}{% if entree.pastille %} <span class="pastille">{{ entree.pastille }}<span class="visually-hidden"> nouvelle(s) notification(s)</span></span>{% endif %}
         </a>
       {% endfor %}
     </nav>

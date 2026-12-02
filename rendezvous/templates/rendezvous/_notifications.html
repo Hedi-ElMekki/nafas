@@ -1,0 +1,10 @@
+{% load humanize %}
+{# Notifications non lues : affichées une fois, puis marquées comme lues #}
+{% if notifications %}
+  <div class="carte mb-4" role="status">
+    <p class="etiquette mb-2"><i class="bi bi-bell" aria-hidden="true"></i> Nouveautés</p>
+    <ul class="list-unstyled mb-0">
+      {% for n in notifications %}<li class="ligne">{{ n.message }} <span class="texte-doux small ms-auto">{{ n.cree_le|naturaltime }}</span></li>{% endfor %}
+    </ul>
+  </div>
+{% endif %}

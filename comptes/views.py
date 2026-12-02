@@ -11,6 +11,10 @@ from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView, LogoutView
 from django.shortcuts import redirect, render
+from django.utils import timezone
+
+from rendezvous import services
+from rendezvous.models import Creneau, RendezVous
 
 from .forms import ConnexionForm, InscriptionForm
 
@@ -57,8 +61,14 @@ class Deconnexion(LogoutView):
 def tableau_de_bord(request):
     """Un seul point d'entrée, deux tableaux de bord selon le rôle."""
     if request.user.est_psychiatre:
-        return render(request, "comptes/tableau_psychiatre.html")
-    return render(request, "comptes/tableau_etudiant.html")
+        mes_rdv = RendezVous.objects.filter(creneau__psychiatre=request.user, creneau__debut__gt=timezone.now())
+        return render(request, "comptes/tableau_psychiatre.html", {
+            "nb_en_attente": mes_rdv.filter(statut=RendezVous.Statut.EN_ATTENTE).count(),
+            "prochains": mes_rdv.filter(statut=RendezVous.Statut.CONFIRME).select_related("creneau", "etudiant")[:3],
+            "nb_libres": services.creneaux_disponibles().filter(psychiatre=request.user).count(),
+            "nb_creneaux": Creneau.objects.filter(psychiatre=request.user, debut__gt=timezone.now()).count(),
+        })
+    return render(request, "comptes/tableau_etudiant.html", {"rdv": services.rdv_a_venir(request.user)})
 
 
 def confidentialite(request):

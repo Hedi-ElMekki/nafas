@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block titre %}Rendez-vous{% endblock %}
+{% block contenu %}
+<div class="container py-4 py-md-5" style="max-width:880px">
+  <h1 class="mb-4">Rendez-vous</h1>
+  {% include "rendezvous/_notifications.html" %}
+
+  <h2 class="h5">Demandes en attente <span class="texte-doux fw-normal">({{ en_attente|length }})</span></h2>
+  <div class="carte mb-4">
+    {% for r in en_attente %}
+      <div class="ligne">
+        <div class="me-auto">
+          <div class="fw-medium">{{ r.creneau.debut|date:"l j F" }} · {{ r.creneau.debut|date:"G \h i" }}</div>
+          <div class="texte-doux small">{{ r.etudiant.get_full_name }} · {{ r.etudiant.email }}</div>
+        </div>
+        <form method="post" action="{% url 'rendezvous:confirmer' r.pk %}" class="m-0">{% csrf_token %}
+          <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-check-lg" aria-hidden="true"></i>Confirmer</button></form>
+        <form method="post" action="{% url 'rendezvous:refuser' r.pk %}" class="m-0">{% csrf_token %}
+          <button type="submit" class="btn btn-secondaire btn-sm"><i class="bi bi-x-lg" aria-hidden="true"></i>Refuser</button></form>
+      </div>
+    {% empty %}
+      <p class="texte-doux mb-0">Aucune demande en attente. Les nouvelles demandes apparaîtront ici.</p>
+    {% endfor %}
+  </div>
+
+  <h2 class="h5">Rendez-vous confirmés à venir</h2>
+  <div class="carte mb-4">
+    {% for r in confirmes %}
+      <div class="ligne">
+        <div class="me-auto">
+          <div class="fw-medium">{{ r.creneau.debut|date:"l j F" }} · {{ r.creneau.debut|date:"G \h i" }}</div>
+          <div class="texte-doux small">{{ r.etudiant.get_full_name }} · {{ r.etudiant.email }}</div>
+        </div>
+        <a class="btn btn-secondaire btn-sm" href="{% url 'rendezvous:annuler' r.pk %}">Annuler</a>
+      </div>
+    {% empty %}
+      <p class="texte-doux mb-0">Aucun rendez-vous confirmé pour l'instant.</p>
+    {% endfor %}
+  </div>
+
+  {% if historique %}
+    <h2 class="h5">Historique</h2>
+    <div class="carte">
+      {% for r in historique %}
+        <div class="ligne">
+          <span class="me-auto">{{ r.creneau.debut|date:"j M Y" }} · {{ r.creneau.debut|date:"G \h i" }} — {{ r.etudiant.get_full_name }}</span>
+          {% include "rendezvous/_statut.html" with rdv=r %}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

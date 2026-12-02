@@ -30,13 +30,17 @@ def navigation(request):
 
     entrees = MENU_PSYCHIATRE if user.est_psychiatre else MENU_ETUDIANT
     vue = request.resolver_match.view_name if request.resolver_match else ""
+    # Nombre de notifications non lues : pastille sur l'entrée « Rendez-vous »
+    non_lues = user.notifications.filter(lue=False).count()
     menu = []
     for libelle, icone, route in entrees:
         # Une entrée est active si la page courante appartient à la même
         # application (ex. toutes les pages « planning:… » activent Planning).
         espace = route.split(":")[0]
         actif = vue == route if espace == "comptes" else vue.startswith(espace + ":")
-        menu.append({"libelle": libelle, "icone": icone, "url": reverse(route), "actif": actif})
+        pastille = non_lues if libelle == "Rendez-vous" else 0
+        menu.append({"libelle": libelle, "icone": icone, "url": reverse(route),
+                     "actif": actif, "pastille": pastille})
     return {"menu": menu}
 
 

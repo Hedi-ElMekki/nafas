@@ -66,6 +66,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.humanize",  # dates relatives (« il y a 5 minutes »)
     # Applications de Nafas
     "comptes",      # utilisateurs, rôles, inscription, confidentialité
     "rendezvous",   # créneaux, rendez-vous, notes, notifications
@@ -153,10 +154,12 @@ if not DEBUG:
 # --- Langues et fuseau horaire --------------------------------------------------
 
 LANGUAGE_CODE = "fr"
+# Seul le français est activé tant que les traductions n'existent pas :
+# sinon un navigateur réglé en anglais recevrait des dates en anglais au
+# milieu de textes en français. Bonus prévu : ajouter ("en", "English")
+# et ("ar", "العربية") une fois les fichiers de traduction créés.
 LANGUAGES = [
     ("fr", "Français"),
-    ("en", "English"),
-    ("ar", "العربية"),
 ]
 LOCALE_PATHS = [BASE_DIR / "locale"]
 

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titre %}Mes rendez-vous{% endblock %}
+{% block contenu %}
+<div class="container py-4 py-md-5" style="max-width:880px">
+  <h1 class="mb-1">Mes rendez-vous</h1>
+  <p class="texte-doux mb-4">Le psychiatre de l'institut reçoit le mardi, de 8 h à 14 h. Aucun motif n'est demandé.</p>
+
+  {% include "rendezvous/_notifications.html" %}
+
+  {% if rdv %}
+    {# Rendez-vous à venir : l'information la plus importante, en premier #}
+    <div class="carte mb-4">
+      <p class="etiquette mb-2">Ton prochain rendez-vous</p>
+      <div class="d-flex flex-wrap align-items-center gap-3">
+        <div class="me-auto">
+          <p class="h4 mb-1">{{ rdv.creneau.debut|date:"l j F" }} · {{ rdv.creneau.debut|date:"G \h i" }}</p>
+          <p class="texte-doux mb-0">Avec {{ rdv.creneau.psychiatre.get_full_name }} · 30 minutes</p>
+        </div>
+        {% include "rendezvous/_statut.html" %}
+      </div>
+      {% if rdv.statut == "en_attente" %}
+        <p class="texte-doux small mt-3 mb-0">Le psychiatre doit confirmer ta demande. Tu seras prévenu ici.</p>
+      {% endif %}
+      <a class="btn btn-secondaire mt-3" href="{% url 'rendezvous:annuler' rdv.pk %}">Annuler ce rendez-vous</a>
+    </div>
+    <p class="texte-doux">Pour choisir un autre créneau, annule d'abord ce rendez-vous.</p>
+
+  {% else %}
+    <div class="carte mb-4">
+      <h2 class="h4 mb-1">Choisis un créneau</h2>
+      <p class="texte-doux">Sélectionne une heure, puis envoie ta demande.</p>
+
+      {% if jours %}
+        <form method="post" data-attente>
+          {% csrf_token %}
+          {% for jour, creneaux in jours %}
+            {# Les deux premiers mardis sont ouverts ; les suivants se déplient #}
+            <details class="jour py-2 {% if not forloop.first %}border-top{% endif %}" {% if forloop.counter <= 2 %}open{% endif %}>
+              <summary class="h5 mb-0"><i class="bi bi-calendar3" aria-hidden="true"></i>{{ jour|date:"l j F" }}
+                <span class="texte-doux small fw-normal text-nowrap">{{ creneaux|length }} libre{{ creneaux|length|pluralize }}</span></summary>
+              <fieldset class="mt-2 mb-3">
+                <legend class="visually-hidden">Créneaux du {{ jour|date:"l j F" }}</legend>
+                <div class="grille-creneaux">
+                  {% for c in creneaux %}
+                    <div class="choix-creneau">
+                      <input type="radio" name="creneau" value="{{ c.pk }}" id="c{{ c.pk }}" required>
+                      <label for="c{{ c.pk }}">{{ c.debut|date:"G \h i" }}</label>
+                    </div>
+                  {% endfor %}
+                </div>
+              </fieldset>
+            </details>
+          {% endfor %}
+          <div class="barre-envoi">
+            <button type="submit" class="btn btn-primary btn-lg w-100">
+              <span class="spinner-border" aria-hidden="true"></span>Demander ce créneau
+            </button>
+          </div>
+        </form>
+      {% else %}
+        {# État vide : dire pourquoi et quoi faire #}
+        <div class="etat-vide">
+          <img src="{% static 'nafas/img/galet-pensif.svg' %}" alt="">
+          <p class="mb-1">Aucun créneau libre pour le moment.</p>
+          <p class="texte-doux mb-3">Reviens dans quelques jours. En attendant, tu peux parler à Galet.</p>
+          <a class="btn btn-secondaire" href="{% url 'chatbot:conversation' %}">Parler à Galet</a>
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  {% if historique %}
+    <h2 class="h5 mt-5">Historique</h2>
+    <div class="carte">
+      {% for r in historique %}
+        <div class="ligne">
+          <span class="me-auto">{{ r.creneau.debut|date:"l j F" }} · {{ r.creneau.debut|date:"G \h i" }}</span>
+          {% include "rendezvous/_statut.html" with rdv=r %}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

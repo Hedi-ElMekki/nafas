@@ -7,7 +7,13 @@ from . import views
 app_name = "rendezvous"
 
 urlpatterns = [
+    # Étudiant
     path("", views.index, name="index"),
+    path("<int:pk>/annuler/", views.annuler, name="annuler"),
+    # Psychiatre
     path("creneaux/", views.creneaux, name="creneaux"),
+    path("creneaux/<int:pk>/basculer/", views.basculer, name="basculer"),
     path("demandes/", views.demandes, name="demandes"),
+    path("<int:pk>/confirmer/", views.repondre, {"decision": "confirmer"}, name="confirmer"),
+    path("<int:pk>/refuser/", views.repondre, {"decision": "refuser"}, name="refuser"),
 ]
