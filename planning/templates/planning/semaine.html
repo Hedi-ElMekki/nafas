@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titre %}Mon planning{% endblock %}
+{% block contenu %}
+<div class="container py-4 py-md-5">
+  <div class="d-flex flex-wrap align-items-end gap-2 mb-4">
+    <div class="me-auto">
+      <h1 class="mb-1">Mon planning</h1>
+      <p class="texte-doux mb-0">Ta semaine type et tes examens. Galet s'en sert pour te proposer révisions et pauses.</p>
+    </div>
+    <a class="btn btn-primary" href="{% url 'planning:cours_ajouter' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i>Ajouter un cours</a>
+    <a class="btn btn-secondaire" href="{% url 'planning:examen_ajouter' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i>Ajouter un examen</a>
+  </div>
+
+  {# Examens d'abord : c'est l'information la plus urgente #}
+  <section class="carte mb-4" aria-labelledby="titre-examens">
+    <h2 id="titre-examens" class="h5 mb-2"><i class="bi bi-mortarboard" aria-hidden="true"></i> Examens à venir</h2>
+    {% for e in examens %}
+      <div class="ligne">
+        <span class="rebours {% if e.dans <= 7 %}proche{% endif %}">
+          {% if e.dans == 0 %}Aujourd'hui{% elif e.dans == 1 %}Demain{% else %}Dans {{ e.dans }} jours{% endif %}
+        </span>
+        <div class="me-auto">
+          <div class="fw-medium">{{ e.objet.matiere }}</div>
+          <div class="texte-doux small">{{ e.objet.date|date:"l j F" }}{% if e.objet.heure %} · {{ e.objet.heure|time:"G \h i" }}{% endif %}</div>
+        </div>
+        <a class="btn btn-secondaire btn-sm" href="{% url 'planning:examen_modifier' e.objet.pk %}"><i class="bi bi-pencil" aria-hidden="true"></i>Modifier</a>
+      </div>
+    {% empty %}
+      <p class="texte-doux mb-0">Aucun examen à venir. Ajoute tes dates d'examens pour que Galet t'aide à organiser tes révisions.</p>
+    {% endfor %}
+  </section>
+
+  <section class="carte" aria-labelledby="titre-semaine">
+    <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+      <h2 id="titre-semaine" class="h5 mb-0 me-auto"><i class="bi bi-grid-3x3-gap" aria-hidden="true"></i> Ma semaine type</h2>
+      {% if cours %}
+        <div class="legende" aria-hidden="true">
+          <span><i style="background:#fff;border:1px solid #D5E2DB"></i>Cours</span>
+          <span><i style="background:#FCEBDF"></i>Créneau libre (45 min ou plus, entre 8 h et 18 h)</span>
+        </div>
+      {% endif %}
+    </div>
+
+    {% if grille %}
+      {# Ordinateur : grille ; chaque cours est un lien vers sa modification #}
+      <div class="grille-semaine d-none d-md-grid" style="grid-template-rows: 3rem repeat({{ grille.nb_lignes }}, 15px)">
+        {% for valeur, nom in jours %}<div class="entete-jour" style="grid-column:{{ forloop.counter|add:1 }}">{{ nom }}</div>{% endfor %}
+        {% for h in grille.heures %}
+          <div class="heure-ligne" style="grid-row:{{ h.ligne }}">{{ h.h }} h</div>
+          <div class="trait" style="grid-row:{{ h.ligne }}"></div>
+        {% endfor %}
+        {% for b in grille.blocs %}
+          {% if b.type == "cours" %}
+            <a class="bloc bloc-cours" href="{% url 'planning:cours_modifier' b.objet.pk %}"
+               style="grid-column:{{ b.col }};grid-row:{{ b.ligne }} / span {{ b.hauteur }}"
+               title="Modifier {{ b.objet.matiere }}">
+              <strong>{{ b.objet.matiere }}</strong>
+              {{ b.objet.heure_debut|time:"G\hi" }}–{{ b.objet.heure_fin|time:"G\hi" }}{% if b.objet.salle %} · {{ b.objet.salle }}{% endif %}
+            </a>
+          {% else %}
+            <div class="bloc bloc-libre" style="grid-column:{{ b.col }};grid-row:{{ b.ligne }} / span {{ b.hauteur }}">
+              Libre {{ b.debut|time:"G\hi" }}–{{ b.fin|time:"G\hi" }}
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+
+      {# Mobile : liste jour par jour, plus lisible qu'une grille de 6 colonnes #}
+      <div class="jour-liste d-md-none">
+        {% for j in journees %}
+          <h3>{{ j.nom }}</h3>
+          {% for el in j.elements %}
+            {% if el.type == "cours" %}
+              <a class="element-jour cours text-decoration-none text-reset" href="{% url 'planning:cours_modifier' el.objet.pk %}">
+                <span class="horaire">{{ el.debut|time:"G\hi" }} – {{ el.fin|time:"G\hi" }}</span>
+                <span class="me-auto"><span class="fw-medium">{{ el.objet.matiere }}</span>{% if el.objet.salle %}<br><span class="texte-doux small">{{ el.objet.salle }}</span>{% endif %}</span>
+                <i class="bi bi-pencil texte-doux" aria-hidden="true"></i><span class="visually-hidden">Modifier</span>
+              </a>
+            {% else %}
+              <div class="element-jour libre"><span class="horaire">{{ el.debut|time:"G\hi" }} – {{ el.fin|time:"G\hi" }}</span>Créneau libre</div>
+            {% endif %}
+          {% empty %}
+            <p class="texte-doux small">Aucun cours.</p>
+          {% endfor %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="etat-vide">
+        <img src="{% static 'nafas/img/galet-ecoute.svg' %}" alt="">
+        <p class="mb-1">Ta semaine est vide pour l'instant.</p>
+        <p class="texte-doux mb-3">Ajoute ton premier cours pour que Galet repère tes créneaux libres.</p>
+        <a class="btn btn-primary" href="{% url 'planning:cours_ajouter' %}">Ajouter un cours</a>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

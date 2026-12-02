@@ -13,6 +13,7 @@ from django.contrib.auth.views import LoginView, LogoutView
 from django.shortcuts import redirect, render
 from django.utils import timezone
 
+from planning.services import examens_a_venir
 from rendezvous import services
 from rendezvous.models import Creneau, RendezVous
 
@@ -68,7 +69,11 @@ def tableau_de_bord(request):
             "nb_libres": services.creneaux_disponibles().filter(psychiatre=request.user).count(),
             "nb_creneaux": Creneau.objects.filter(psychiatre=request.user, debut__gt=timezone.now()).count(),
         })
-    return render(request, "comptes/tableau_etudiant.html", {"rdv": services.rdv_a_venir(request.user)})
+    return render(request, "comptes/tableau_etudiant.html", {
+        "rdv": services.rdv_a_venir(request.user),
+        "nb_cours": request.user.cours.count(),
+        "examen": examens_a_venir(request.user).first(),
+    })
 
 
 def confidentialite(request):

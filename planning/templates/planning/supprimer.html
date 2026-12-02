@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block titre %}Supprimer{% endblock %}
+{% block contenu %}
+{# Confirmation précise, boutons nommés par l'action (NN/g : Confirmation Dialogs) #}
+<div class="container py-5" style="max-width:560px">
+  <div class="carte">
+    {% if modele == "cours" %}
+      <h1 class="h3">Supprimer le cours « {{ objet.matiere }} » du {{ objet.get_jour_display|lower }} ({{ objet.heure_debut|time:"G\hi" }}–{{ objet.heure_fin|time:"G\hi" }}) ?</h1>
+    {% else %}
+      <h1 class="h3">Supprimer l'examen « {{ objet.matiere }} » du {{ objet.date|date:"l j F" }} ?</h1>
+    {% endif %}
+    <p class="texte-doux">Cette action ne peut pas être défaite.</p>
+    <form method="post" class="d-flex flex-wrap gap-2 mt-4" data-attente>
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger"><span class="spinner-border" aria-hidden="true"></span>Supprimer {% if modele == "cours" %}le cours{% else %}l'examen{% endif %}</button>
+      <a class="btn btn-secondaire" href="{% url 'planning:semaine' %}">Garder {% if modele == "cours" %}le cours{% else %}l'examen{% endif %}</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

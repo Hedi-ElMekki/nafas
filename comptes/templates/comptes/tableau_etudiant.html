@@ -39,8 +39,14 @@
       <div class="carte h-100">
         <span class="icone" style="background:var(--nafas-ciel)"><i class="bi bi-grid-3x3-gap" aria-hidden="true"></i></span>
         <h2 class="h5">Ma semaine</h2>
-        <p class="texte-doux">Ajoute tes cours et tes examens pour que Galet t'aide à placer révisions et pauses.</p>
-        <a class="btn btn-secondaire" href="{% url 'planning:semaine' %}">Ajouter mon emploi du temps</a>
+        {% if nb_cours %}
+          <p class="mb-1">{{ nb_cours }} cours dans ta semaine type.</p>
+          <p class="texte-doux">{% if examen %}Prochain examen : <strong>{{ examen.matiere }}</strong>, {{ examen.date|date:"l j F" }}.{% else %}Aucun examen à venir enregistré.{% endif %}</p>
+          <a class="btn btn-secondaire" href="{% url 'planning:semaine' %}">Voir mon planning</a>
+        {% else %}
+          <p class="texte-doux">Ajoute tes cours et tes examens pour que Galet t'aide à placer révisions et pauses.</p>
+          <a class="btn btn-secondaire" href="{% url 'planning:semaine' %}">Ajouter mon emploi du temps</a>
+        {% endif %}
       </div>
     </div>
   </div>

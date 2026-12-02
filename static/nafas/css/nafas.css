@@ -210,3 +210,34 @@ details.jour[open] > summary::after { transform: rotate(180deg); }
 .ligne { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; padding: .85rem 0; border-top: 1px solid #EEF1EF; }
 .ligne:first-child { border-top: 0; }
 .ligne .heure { font-weight: 500; min-width: 4.5rem; }
+
+/* --- Planning : grille de la semaine (ordinateur) --------------------------------- */
+.grille-semaine {
+  display: grid; grid-template-columns: 3.5rem repeat(6, minmax(0, 1fr));
+  grid-auto-rows: 15px; column-gap: 6px; position: relative;
+}
+.grille-semaine .entete-jour { grid-row: 1; align-self: center; font-size: .85rem; font-weight: 500; text-align: center; }
+.grille-semaine .heure-ligne { grid-column: 1; font-size: .75rem; color: var(--nafas-texte-doux); transform: translateY(-.5em); }
+.grille-semaine .trait { grid-column: 2 / -1; border-top: 1px solid #EEF1EF; }
+.bloc {
+  border-radius: 10px; padding: .3rem .5rem; font-size: .8rem; line-height: 1.25; overflow: hidden;
+  margin: 1px 0; position: relative; z-index: 1; text-decoration: none; color: var(--nafas-foret);
+}
+.bloc-cours { background: #fff; border: 1px solid #D5E2DB; box-shadow: 0 1px 2px rgba(22,48,43,.06); }
+.bloc-cours:hover { border-color: var(--nafas-sauge); color: var(--nafas-foret); }
+.bloc-cours strong { display: block; font-weight: 500; }
+.bloc-libre { background: repeating-linear-gradient(-45deg, #FCEBDF, #FCEBDF 6px, #F9E0CF 6px, #F9E0CF 12px); color: #8A4B26; }
+.legende { display: flex; flex-wrap: wrap; gap: 1rem; font-size: .875rem; color: var(--nafas-texte-doux); }
+.legende i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-right: .35rem; }
+
+/* --- Planning : liste par jour (mobile) ----------------------------------------------- */
+.jour-liste h3 { font-size: 1rem; font-weight: 500; margin: 1.25rem 0 .5rem; }
+.element-jour { display: flex; align-items: center; gap: .75rem; border-radius: 14px; padding: .75rem 1rem; margin-bottom: .5rem; min-height: 48px; }
+.element-jour.cours { background: #fff; border: 1px solid #D5E2DB; }
+.element-jour.libre { background: #FCEBDF; color: #8A4B26; }
+.element-jour .horaire { font-size: .85rem; min-width: 6.5rem; color: var(--nafas-texte-doux); }
+.element-jour.libre .horaire { color: inherit; }
+
+/* Compte à rebours des examens */
+.rebours { border-radius: 999px; padding: .3rem .8rem; font-size: .85rem; background: var(--nafas-ciel); white-space: nowrap; }
+.rebours.proche { background: #FBE3D3; font-weight: 500; }

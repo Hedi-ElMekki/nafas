@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block titre %}{{ titre }}{% endblock %}
+{% block contenu %}
+<div class="container py-4 py-md-5" style="max-width:560px">
+  <a href="{% url 'planning:semaine' %}" class="d-inline-flex align-items-center gap-1 mb-3"><i class="bi bi-arrow-left" aria-hidden="true"></i>Retour au planning</a>
+  <div class="carte">
+    <h1 class="h3 mb-3">{{ titre }}</h1>
+    {% include "includes/resume_erreurs.html" %}
+    <form method="post" novalidate data-attente>
+      {% csrf_token %}
+      <p class="small texte-doux"><span class="obligatoire" aria-hidden="true">*</span>Champ obligatoire</p>
+      {% include "includes/champ.html" with champ=form.matiere %}
+      {# Suggestions de matières déjà saisies : moins de frappe #}
+      <datalist id="matieres">{% for m in matieres %}<option value="{{ m }}">{% endfor %}</datalist>
+      {% if form.jour %}{% include "includes/champ.html" with champ=form.jour %}{% endif %}
+      {% if form.date %}{% include "includes/champ.html" with champ=form.date %}{% endif %}
+      <div class="row g-0 gx-3">
+        {% if form.heure_debut %}
+          <div class="col-6">{% include "includes/champ.html" with champ=form.heure_debut %}</div>
+          <div class="col-6">{% include "includes/champ.html" with champ=form.heure_fin %}</div>
+        {% else %}
+          <div class="col-6">{% include "includes/champ.html" with champ=form.heure %}</div>
+        {% endif %}
+      </div>
+      {% if form.salle %}{% include "includes/champ.html" with champ=form.salle %}{% endif %}
+
+      <div class="d-flex flex-wrap gap-2 align-items-center">
+        <button type="submit" class="btn btn-primary"><span class="spinner-border" aria-hidden="true"></span>Enregistrer</button>
+        <a class="btn btn-secondaire" href="{% url 'planning:semaine' %}">Annuler</a>
+        {# Suppression : action secondaire, discrète, avec confirmation #}
+        {% if form.instance.pk %}
+          <a class="ms-auto link-danger" href="{% if form.jour %}{% url 'planning:cours_supprimer' form.instance.pk %}{% else %}{% url 'planning:examen_supprimer' form.instance.pk %}{% endif %}">
+            <i class="bi bi-trash" aria-hidden="true"></i> Supprimer</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
