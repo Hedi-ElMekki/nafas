@@ -1,0 +1,126 @@
+/* Styles communs aux planches de la charte, au board et aux affiches. */
+@import url("../tokens.css");
+@font-face {
+  font-family: "Readex Pro";
+  src: url("../fonts/ReadexPro-Variable.ttf") format("truetype");
+  font-weight: 160 700;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--nafas-lin); }
+body {
+  font-family: var(--nafas-police);
+  color: var(--nafas-foret);
+  -webkit-font-smoothing: antialiased;
+  font-weight: 350;
+}
+
+/* Planche 16:10 */
+.page {
+  width: 1600px; height: 1000px;
+  position: relative; overflow: hidden;
+  padding: 72px 96px;
+  background: var(--nafas-lin);
+  break-after: page;
+}
+.page.sombre { background: var(--nafas-foret); color: #fff; }
+.page.brume { background: var(--nafas-brume); }
+
+.puce {
+  display: inline-block;
+  background: #fff; border-radius: 14px;
+  padding: 12px 18px;
+  font-size: 15px; font-weight: 400; letter-spacing: .06em;
+  text-transform: uppercase;
+  box-shadow: var(--nafas-ombre);
+}
+.sombre .puce { background: rgba(255,255,255,.08); box-shadow: none; color: var(--nafas-menthe); }
+
+.pied {
+  position: absolute; left: 96px; right: 96px; bottom: 40px;
+  display: flex; justify-content: space-between;
+  font-size: 13px; color: var(--nafas-texte-doux); letter-spacing: .04em;
+}
+.sombre .pied { color: rgba(255,255,255,.5); }
+
+.titre { font-size: 64px; font-weight: 400; line-height: 1.08; letter-spacing: -.02em; }
+.titre .doux { color: #8FA49E; }
+.sombre .titre .doux { color: #7FA195; }
+.sous { font-size: 22px; line-height: 1.5; color: var(--nafas-texte-doux); font-weight: 300; }
+.etiquette { font-size: 14px; color: var(--nafas-texte-doux); margin-bottom: 6px; }
+.sombre .etiquette { color: rgba(255,255,255,.55); }
+
+/* Atmosphère : ciel brumeux + grain (remplace la photographie) */
+.atmo {
+  background:
+    radial-gradient(120% 80% at 70% 0%, #F4F8F5 0%, rgba(244,248,245,0) 60%),
+    radial-gradient(90% 70% at 10% 100%, #8DB9A8 0%, rgba(141,185,168,0) 70%),
+    linear-gradient(180deg, #E3EEE8 0%, #B9D6C8 55%, #6F9C8B 100%);
+}
+.atmo.nuit {
+  background:
+    radial-gradient(80% 60% at 50% 30%, #2E5A4F 0%, rgba(46,90,79,0) 70%),
+    linear-gradient(180deg, #1E3D36 0%, #16302B 100%);
+}
+.grain { position: relative; }
+.grain::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  opacity: .16; mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* Motif : ondes de souffle (cercles concentriques autour du point) */
+.ondes { position: absolute; border-radius: 50%; pointer-events: none; }
+.ondes::before, .ondes::after, .ondes span {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  border: 1.5px solid currentColor;
+}
+.ondes::before { inset: 18%; opacity: .5; }
+.ondes::after  { inset: 34%; opacity: .7; }
+.ondes span    { opacity: .3; }
+
+/* Composants d'interface (aperçus) */
+.btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  border-radius: var(--nafas-rayon-pilule);
+  padding: 16px 28px; font: inherit; font-size: 18px; font-weight: 400;
+  border: 0;
+}
+.btn.primaire { background: var(--nafas-sauge); color: #fff; }
+.btn.secondaire { background: #fff; color: var(--nafas-foret); box-shadow: var(--nafas-ombre); }
+.btn.urgence { background: var(--nafas-corail); color: #fff; }
+.chip {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: #fff; border-radius: 14px; padding: 12px 18px;
+  font-size: 17px; box-shadow: var(--nafas-ombre);
+}
+.chip i { width: 26px; height: 26px; border-radius: 8px; display: inline-block; }
+.bulle { max-width: 78%; padding: 14px 18px; border-radius: 20px; font-size: 17px; line-height: 1.45; }
+.bulle.bot { background: #fff; border-top-left-radius: 6px; box-shadow: var(--nafas-ombre); }
+.bulle.moi { background: var(--nafas-menthe); margin-left: auto; border-top-right-radius: 6px; }
+.saisie {
+  background: #fff; border-radius: 22px; padding: 16px 18px;
+  display: flex; align-items: center; justify-content: space-between;
+  box-shadow: var(--nafas-ombre); color: #94A39F; font-size: 17px;
+}
+.saisie b {
+  width: 40px; height: 40px; border-radius: 12px; background: var(--nafas-sauge);
+  display: grid; place-items: center; color: #fff; font-weight: 400;
+}
+
+/* Téléphone (maquette) */
+.tel {
+  width: 380px; height: 780px; border-radius: 56px;
+  background: #0F1F1C; padding: 12px; position: relative;
+  box-shadow: 0 40px 80px rgba(15,31,28,.35);
+}
+.tel .ecran {
+  width: 100%; height: 100%; border-radius: 46px; overflow: hidden;
+  background: linear-gradient(180deg, #F4F8F5 0%, #EEF5F1 100%);
+  position: relative; padding: 64px 22px 22px;
+}
+.tel .ilot {
+  position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+  width: 110px; height: 32px; border-radius: 20px; background: #0F1F1C; z-index: 2;
+}
+.tel .heure { position: absolute; top: 18px; left: 40px; font-size: 16px; font-weight: 500; }

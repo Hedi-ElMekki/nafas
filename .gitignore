@@ -1,0 +1,28 @@
+# Environnement Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Secrets et configuration locale : ne jamais versionner
+.env
+
+# Base de données locale (données de test, potentiellement sensibles)
+db.sqlite3
+db.sqlite3-journal
+
+# Fichiers générés
+staticfiles/
+media/
+*.mo
+*.zip
+
+# Documents tiers ou contenant des données personnelles réelles
+inspo/
+emploi.JPG
+Cahier des charges_*.pdf
+
+# Éditeurs / système
+.vscode/
+.idea/
+.DS_Store

@@ -1,0 +1,44 @@
+/*
+ * Nafas — jetons de design (design tokens)
+ * Source unique des couleurs, polices, rayons et ombres de la marque.
+ * Ce fichier sera copié dans static/ de l'application Django.
+ */
+
+@font-face {
+  font-family: "Readex Pro";
+  src: url("fonts/ReadexPro-Variable.ttf") format("truetype");
+  font-weight: 160 700;
+  font-display: swap;
+}
+
+:root {
+  /* Couleurs principales */
+  --nafas-foret: #16302B;    /* encre : textes, logo */
+  --nafas-sauge: #3F6F62;    /* action principale : boutons, liens */
+  --nafas-menthe: #CFE8DC;   /* surfaces douces, bulles de l'étudiant */
+  --nafas-brume: #EEF5F1;    /* fonds secondaires */
+  --nafas-lin: #F7F5F0;      /* fond de page, chaleureux */
+  --nafas-blanc: #FFFFFF;    /* cartes */
+
+  /* Accents (usage parcimonieux) */
+  --nafas-abricot: #F0A97E;  /* encouragement, créneaux libres */
+  --nafas-ciel: #BFD8EA;     /* planning, examens */
+  --nafas-corail: #B84A33;   /* URGENCE uniquement (protocole de crise) */
+
+  /* Texte */
+  --nafas-texte: var(--nafas-foret);
+  --nafas-texte-doux: #5E716C;
+
+  /* Typographie : une seule famille pour le latin et l'arabe */
+  --nafas-police: "Readex Pro", system-ui, sans-serif;
+
+  /* Formes */
+  --nafas-rayon-s: 10px;
+  --nafas-rayon-m: 18px;
+  --nafas-rayon-l: 28px;
+  --nafas-rayon-pilule: 999px;
+  --nafas-ombre: 0 1px 2px rgba(22, 48, 43, .06), 0 8px 24px rgba(22, 48, 43, .08);
+
+  /* Mouvement : le rythme d'une respiration (4 s inspiration, 4 s expiration) */
+  --nafas-souffle: 8s;
+}

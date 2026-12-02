@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Nafas — Board d'identité</title>
+<link rel="stylesheet" href="brand.css">
+<style>
+  html, body { background: #0E1C19; }
+  .board {
+    width: 1800px; height: 1350px; padding: 56px;
+    display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 20px;
+  }
+  .p { border-radius: 20px; overflow: hidden; position: relative; padding: 36px; }
+  .lbl { position: absolute; left: 28px; bottom: 22px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; opacity: .55; }
+  .no { position: absolute; right: 28px; bottom: 22px; font-size: 12px; opacity: .55; }
+</style>
+</head>
+<body>
+<div class="board">
+
+  <!-- 1. Logo -->
+  <div class="p" style="background:var(--nafas-lin);display:grid;place-items:center">
+    <img src="../logo/nafas-logo-bilingue.svg" style="height:64px">
+    <span class="lbl">Logotype</span><span class="no">01</span>
+  </div>
+
+  <!-- 2. Construction -->
+  <div class="p" style="background:var(--nafas-foret);display:grid;place-items:center">
+    <svg viewBox="0 0 100 100" width="260" height="260" style="overflow:visible">
+      <g fill="none" stroke="#CFE8DC" stroke-width=".3" opacity=".5">
+        <line x1="-20" y1="46" x2="120" y2="46"/><line x1="50" y1="-15" x2="50" y2="105"/>
+        <circle cx="50" cy="46" r="32"/><circle cx="50" cy="24" r="16" stroke-dasharray="1 1"/>
+      </g>
+      <path d="M18 46a32 32 0 0 0 64 0" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"/>
+      <circle cx="50" cy="24" r="9" fill="#CFE8DC"/>
+    </svg>
+    <span class="lbl" style="color:#fff">ن · un souffle · bras ouverts</span><span class="no" style="color:#fff">02</span>
+  </div>
+
+  <!-- 3. Application numérique -->
+  <div class="p" style="background:var(--nafas-menthe);padding:34px 34px 0">
+    <div style="background:#fff;border-radius:14px 14px 0 0;height:100%;box-shadow:0 20px 40px rgba(22,48,43,.15);overflow:hidden">
+      <div style="height:38px;background:#F1F4F2;display:flex;align-items:center;gap:7px;padding:0 14px">
+        <i style="width:10px;height:10px;border-radius:50%;background:#E3B6A8"></i><i style="width:10px;height:10px;border-radius:50%;background:#EAD7A6"></i><i style="width:10px;height:10px;border-radius:50%;background:#B7D6C5"></i>
+        <span style="margin-left:14px;background:#fff;border-radius:8px;padding:4px 12px;font-size:12px;display:flex;align-items:center;gap:6px"><img src="../logo/nafas-symbole.svg" style="height:12px">Nafas — Parler</span>
+      </div>
+      <div style="padding:22px;display:grid;gap:10px">
+        <div class="bulle bot" style="font-size:14px">Salut. Qu'est-ce qui te pèse aujourd'hui ?</div>
+        <div class="bulle moi" style="font-size:14px">mes partiels commencent lundi</div>
+        <div class="bulle bot" style="font-size:14px">On regarde ta semaine ? Tu as 3 créneaux libres.</div>
+      </div>
+    </div>
+    <span class="lbl">Application web</span><span class="no">03</span>
+  </div>
+
+  <!-- 4. Signature -->
+  <div class="p" style="background:var(--nafas-lin);display:flex;align-items:center">
+    <div style="font-size:58px;line-height:1.05;letter-spacing:-.02em">Respire.<br>Parle.<br><span style="color:var(--nafas-sauge)">Avance.</span></div>
+    <span class="lbl">Signature</span><span class="no">04</span>
+  </div>
+
+  <!-- 5. Couleurs -->
+  <div class="p" style="padding:0;display:grid;grid-template-columns:2fr 1.4fr 1.2fr 1fr .6fr .6fr">
+    <div style="background:#16302B"></div><div style="background:#3F6F62"></div><div style="background:#CFE8DC"></div>
+    <div style="background:#F7F5F0"></div><div style="background:#BFD8EA"></div><div style="background:#F0A97E"></div>
+    <span class="lbl" style="opacity:1;background:#16302B;color:#fff;border-radius:999px;padding:8px 14px;bottom:16px;left:20px">Forêt · Sauge · Menthe · Lin · Ciel · Abricot</span>
+  </div>
+
+  <!-- 6. Typographie -->
+  <div class="p" style="background:var(--nafas-brume);display:flex;align-items:center;justify-content:space-between">
+    <div style="font-size:170px;line-height:1;letter-spacing:-.03em">Aa</div>
+    <div style="font-size:120px;line-height:1" dir="rtl">نفس</div>
+    <span class="lbl">Readex Pro — latin &amp; arabe</span><span class="no">06</span>
+  </div>
+
+  <!-- 7. Application physique : affiche -->
+  <div class="p" style="background:#D9D4C8;display:grid;place-items:center">
+    <div class="atmo grain" style="width:200px;height:283px;border-radius:4px;box-shadow:0 18px 30px rgba(0,0,0,.25);padding:18px;position:relative;overflow:hidden">
+      <div style="font-size:24px;line-height:1.05">Ça va,<br>vraiment ?</div>
+      <img src="../mascotte/galet-calme.svg" style="position:absolute;width:150px;right:-20px;bottom:30px">
+      <img src="../logo/nafas-logo.svg" style="position:absolute;height:16px;left:18px;bottom:14px">
+    </div>
+    <span class="lbl">Affiche A3</span><span class="no">07</span>
+  </div>
+
+  <!-- 8. Direction d'image -->
+  <div class="p atmo grain">
+    <div class="ondes" style="width:520px;height:520px;left:50%;top:50%;transform:translate(-50%,-50%);color:#fff"><span></span></div>
+    <img src="../mascotte/galet-calme.svg" style="position:absolute;width:190px;left:50%;top:50%;transform:translate(-50%,-48%)">
+    <span class="lbl">Brume, souffle, ondes</span><span class="no">08</span>
+  </div>
+
+  <!-- 9. Détails du système -->
+  <div class="p" style="background:#fff;display:grid;align-content:center;gap:16px">
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <span class="chip" style="font-size:14px;padding:9px 13px"><i style="background:#BFD8EA;width:18px;height:18px"></i>Mes examens</span>
+      <span class="chip" style="font-size:14px;padding:9px 13px"><i style="background:#F7D8C4;width:18px;height:18px"></i>Je dors mal</span>
+      <span class="chip" style="font-size:14px;padding:9px 13px"><i style="background:#CFE8DC;width:18px;height:18px"></i>Juste parler</span>
+    </div>
+    <div class="saisie" style="font-size:15px">Écris ce que tu ressens…<b>↑</b></div>
+    <div style="display:flex;gap:10px"><span class="btn primaire" style="font-size:15px;padding:12px 20px">Prendre rendez-vous</span><span style="background:var(--nafas-menthe);border-radius:999px;padding:12px 18px;font-size:14px">Mardi · 09:30 · Confirmé</span></div>
+    <span class="lbl">Composants</span><span class="no">09</span>
+  </div>
+
+</div>
+</body>
+</html>
