@@ -16,6 +16,8 @@ class CreneauAdmin(admin.ModelAdmin):
 class RendezVousAdmin(admin.ModelAdmin):
     list_display = ("creneau", "etudiant", "statut", "cree_le")
     list_filter = ("statut",)
+    # La note privée du psychiatre n'est jamais affichée à l'administrateur
+    exclude = ("note_privee",)
 
 
 @admin.register(Notification)

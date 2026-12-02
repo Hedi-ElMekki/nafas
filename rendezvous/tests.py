@@ -186,3 +186,107 @@ class LangueTests(TestCase):
         # La date du créneau doit apparaître avec le jour en français
         self.assertContains(reponse, f"{jours_fr[local.weekday()]} {local.day} ")
         self.assertNotContains(reponse, jours_en[local.weekday()])
+
+
+class NotePriveeTests(TestCase):
+    def setUp(self):
+        self.psy = utilisateur("psy@exemple.com", "psychiatre")
+        self.autre_psy = utilisateur("psy2@exemple.com", "psychiatre")
+        self.etu = utilisateur("etu@exemple.com")
+        self.rdv = services.demander(self.etu, creneau(self.psy))
+        services.confirmer(self.psy, self.rdv)
+
+    def test_note_chiffree_dans_la_base(self):
+        from django.db import connection
+        services.enregistrer_note(self.psy, self.rdv, "Stress lié aux examens, revoir dans 2 semaines.")
+        with connection.cursor() as curseur:
+            curseur.execute("SELECT note_privee FROM rendezvous_rendezvous WHERE id = %s", [self.rdv.pk])
+            brut = curseur.fetchone()[0]
+        self.assertNotIn("examens", brut)            # illisible en base
+        self.assertTrue(brut.startswith("gAAAA"))     # format Fernet
+        self.rdv.refresh_from_db()
+        self.assertEqual(self.rdv.note_privee, "Stress lié aux examens, revoir dans 2 semaines.")
+
+    def test_mauvaise_cle_ne_fait_pas_planter(self):
+        from cryptography.fernet import Fernet
+        from django.test import override_settings
+        services.enregistrer_note(self.psy, self.rdv, "secret")
+        with override_settings(FIELD_ENCRYPTION_KEY=Fernet.generate_key().decode()):
+            self.rdv.refresh_from_db()
+            self.assertIn("illisible", self.rdv.note_privee)
+
+    def test_acces_reserve_au_psychiatre_du_rdv(self):
+        url = reverse("rendezvous:note", args=[self.rdv.pk])
+        self.client.force_login(self.etu)
+        self.assertEqual(self.client.get(url).status_code, 403)
+        self.client.force_login(self.autre_psy)
+        self.assertEqual(self.client.get(url).status_code, 404)
+        self.client.force_login(self.psy)
+        self.client.post(url, {"note": "  Première séance.  "})
+        self.rdv.refresh_from_db()
+        self.assertEqual(self.rdv.note_privee, "Première séance.")
+
+    def test_note_trop_longue_refusee(self):
+        self.client.force_login(self.psy)
+        reponse = self.client.post(reverse("rendezvous:note", args=[self.rdv.pk]), {"note": "x" * 5001})
+        self.assertContains(reponse, "trop longue")
+        self.rdv.refresh_from_db()
+        self.assertEqual(self.rdv.note_privee, "")
+
+    def test_pas_de_note_sur_rdv_non_confirme(self):
+        autre = services.demander(utilisateur("etu2@exemple.com"), creneau(self.psy, timedelta(days=9)))
+        with self.assertRaises(services.RegleRendezVous):
+            services.enregistrer_note(self.psy, autre, "x")
+
+    def test_note_absente_de_l_admin(self):
+        admin = Utilisateur.objects.create_superuser("admin@exemple.com", "admin@exemple.com", "souffle-calme-2026")
+        services.enregistrer_note(self.psy, self.rdv, "contenu-tres-confidentiel")
+        self.client.force_login(admin)
+        reponse = self.client.get(reverse("admin:rendezvous_rendezvous_change", args=[self.rdv.pk]))
+        self.assertEqual(reponse.status_code, 200)
+        self.assertNotContains(reponse, "contenu-tres-confidentiel")
+        self.assertNotContains(reponse, "note_privee")
+
+
+class BlocageJourneeTests(TestCase):
+    def setUp(self):
+        self.psy = utilisateur("psy@exemple.com", "psychiatre")
+        self.autre_psy = utilisateur("psy2@exemple.com", "psychiatre")
+        self.etu = utilisateur("etu@exemple.com")
+        services.generer_creneaux(self.psy, semaines=2)
+        services.generer_creneaux(self.autre_psy, semaines=2)
+        premier = Creneau.objects.filter(psychiatre=self.psy).last()  # dernier mardi : journée complète
+        self.jour = timezone.localtime(premier.debut).date()
+        self.du_jour = services.creneaux_du_jour(self.psy, self.jour)
+        self.rdv = services.demander(self.etu, self.du_jour.first())
+
+    def test_bloque_les_creneaux_libres_et_garde_les_rdv(self):
+        nombre, restants = services.bloquer_journee(self.psy, self.jour)
+        self.assertEqual(nombre, 11)                     # 12 créneaux - 1 déjà demandé
+        self.assertEqual(restants, [self.rdv])           # le RDV n'est pas annulé en silence
+        self.rdv.refresh_from_db()
+        self.assertEqual(self.rdv.statut, "en_attente")
+        self.assertFalse(services.creneaux_disponibles().filter(psychiatre=self.psy, pk__in=self.du_jour).exists())
+        # Les créneaux de l'autre psychiatre ce jour-là ne sont pas touchés
+        self.assertEqual(services.creneaux_du_jour(self.autre_psy, self.jour).filter(bloque=True).count(), 0)
+
+    def test_rouvrir_la_journee(self):
+        services.bloquer_journee(self.psy, self.jour)
+        self.assertEqual(services.rouvrir_journee(self.psy, self.jour), 11)
+        self.assertEqual(self.du_jour.filter(bloque=True).count(), 0)
+
+    def test_vue_bloquer_et_rouvrir(self):
+        self.client.force_login(self.psy)
+        url = reverse("rendezvous:basculer_journee", args=[self.jour.isoformat()])
+        reponse = self.client.post(url, {"action": "bloquer"}, follow=True)
+        self.assertContains(reponse, "11 créneaux retirés")
+        self.assertContains(reponse, "reste prévu ce jour-là")   # avertissement sur le RDV existant
+        reponse = self.client.post(url, {"action": "rouvrir"}, follow=True)
+        self.assertContains(reponse, "11 créneaux rouverts")
+
+    def test_date_falsifiee_et_get_refuses(self):
+        self.client.force_login(self.psy)
+        self.assertEqual(self.client.post(reverse("rendezvous:basculer_journee", args=["pas-une-date"])).status_code, 404)
+        self.assertEqual(self.client.get(reverse("rendezvous:basculer_journee", args=[self.jour.isoformat()])).status_code, 405)
+        self.client.force_login(self.etu)
+        self.assertEqual(self.client.post(reverse("rendezvous:basculer_journee", args=[self.jour.isoformat()])).status_code, 403)

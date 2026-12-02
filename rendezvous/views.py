@@ -8,11 +8,13 @@ Les règles métier sont dans services.py ; les vues ne font qu'orchestrer :
 lire la requête, appeler le service, afficher le résultat.
 """
 
+from datetime import date
 from itertools import groupby
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
@@ -20,7 +22,7 @@ from django.views.decorators.http import require_POST
 from comptes.decorateurs import role_requis
 
 from . import services
-from .forms import DemandeForm
+from .forms import DemandeForm, NoteForm
 from .models import Creneau, Notification, RendezVous
 
 
@@ -115,7 +117,49 @@ def creneaux(request):
     )
     for c in a_venir:
         c.actif = next((r for r in c.rendezvous.all() if r.est_actif), None)
-    return render(request, "rendezvous/creneaux.html", {"jours": par_jour(a_venir)})
+    jours = [
+        {
+            "date": jour,
+            "creneaux": creneaux,
+            # Boutons de la journée : bloquer s'il reste du libre, rouvrir s'il y a du bloqué
+            "nb_libres": sum(1 for c in creneaux if not c.bloque and not c.actif),
+            "nb_bloques": sum(1 for c in creneaux if c.bloque),
+            "nb_rdv": sum(1 for c in creneaux if c.actif),
+        }
+        for jour, creneaux in par_jour(a_venir)
+    ]
+    return render(request, "rendezvous/creneaux.html", {"jours": jours})
+
+
+@role_requis("psychiatre")
+@require_POST
+def basculer_journee(request, jour):
+    """Bloque ou rouvre d'un coup tous les créneaux d'un mardi."""
+    try:
+        jour = date.fromisoformat(jour)
+    except ValueError:
+        raise Http404
+    libelle = services.formater_jour(jour)
+    if request.POST.get("action") == "rouvrir":
+        nombre = services.rouvrir_journee(request.user, jour)
+        messages.success(request, f"{nombre} créneau{'x' if nombre > 1 else ''} rouvert{'s' if nombre > 1 else ''} le {libelle}.")
+        return redirect("rendezvous:creneaux")
+    try:
+        nombre, restants = services.bloquer_journee(request.user, jour)
+    except services.RegleRendezVous as erreur:
+        messages.error(request, str(erreur))
+        return redirect("rendezvous:creneaux")
+    messages.success(request, f"Journée du {libelle} bloquée : {nombre} créneau{'x' if nombre > 1 else ''} retiré{'s' if nombre > 1 else ''} de la réservation.")
+    if restants:
+        # Les RDV déjà pris ne sont pas annulés en silence : on prévient le psychiatre
+        messages.warning(
+            request,
+            f"{len(restants)} rendez-vous reste{'nt' if len(restants) > 1 else ''} prévu{'s' if len(restants) > 1 else ''} ce jour-là "
+            f"({', '.join(r.etudiant.get_full_name() for r in restants)}). "
+            + ("Annulez-les depuis la page Rendez-vous si vous ne pouvez pas les assurer." if len(restants) > 1
+               else "Annulez-le depuis la page Rendez-vous si vous ne pouvez pas l'assurer."),
+        )
+    return redirect("rendezvous:creneaux")
 
 
 @role_requis("psychiatre")
@@ -159,7 +203,26 @@ def repondre(request, pk, decision):
             messages.success(request, f"Rendez-vous confirmé avec {rdv.etudiant.get_full_name()}.")
         else:
             services.refuser(request.user, rdv)
-            messages.info(request, f"Demande de {rdv.etudiant.get_full_name()} refusée ; le créneau est de nouveau libre.")
+            messages.info(request, f"Demande refusée ({rdv.etudiant.get_full_name()}) : le créneau est de nouveau libre.")
     except services.RegleRendezVous as erreur:
         messages.error(request, str(erreur))
     return redirect("rendezvous:demandes")
+
+
+@role_requis("psychiatre")
+def note(request, pk):
+    """Lecture et modification de la note privée (chiffrée) d'un rendez-vous."""
+    rdv = get_object_or_404(RendezVous.objects.select_related("creneau", "etudiant"),
+                            pk=pk, creneau__psychiatre=request.user)
+    if rdv.statut != RendezVous.Statut.CONFIRME:
+        messages.error(request, "Les notes ne concernent que les rendez-vous confirmés.")
+        return redirect("rendezvous:demandes")
+    if request.method == "POST":
+        form = NoteForm(request.POST)
+        if form.is_valid():
+            services.enregistrer_note(request.user, rdv, form.cleaned_data["note"])
+            messages.success(request, f"Note enregistrée (rendez-vous avec {rdv.etudiant.get_full_name()}).")
+            return redirect("rendezvous:demandes")
+    else:
+        form = NoteForm(initial={"note": rdv.note_privee})
+    return render(request, "rendezvous/note.html", {"rdv": rdv, "form": form})

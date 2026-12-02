@@ -9,18 +9,26 @@ Processeurs de contexte : variables disponibles dans TOUS les gabarits.
 from django.conf import settings
 from django.urls import reverse
 
-# (libellé, icône Bootstrap Icons, nom de la route)
+# (libellé, icône Bootstrap Icons, nom de la route, pages qui activent l'entrée)
+# Une entrée est « active » si la page courante figure dans sa liste ; une
+# liste se terminant par « : » couvre toute une application (ex. "planning:").
 MENU_ETUDIANT = [
-    ("Accueil", "bi-house", "comptes:tableau_de_bord"),
-    ("Parler", "bi-chat-heart", "chatbot:conversation"),
-    ("Rendez-vous", "bi-calendar-heart", "rendezvous:index"),
-    ("Planning", "bi-grid-3x3-gap", "planning:semaine"),
+    ("Accueil", "bi-house", "comptes:tableau_de_bord", ["comptes:tableau_de_bord"]),
+    ("Parler", "bi-chat-heart", "chatbot:conversation", ["chatbot:"]),
+    ("Rendez-vous", "bi-calendar-heart", "rendezvous:index", ["rendezvous:"]),
+    ("Planning", "bi-grid-3x3-gap", "planning:semaine", ["planning:"]),
 ]
 MENU_PSYCHIATRE = [
-    ("Accueil", "bi-house", "comptes:tableau_de_bord"),
-    ("Créneaux", "bi-clock", "rendezvous:creneaux"),
-    ("Rendez-vous", "bi-calendar-check", "rendezvous:demandes"),
+    ("Accueil", "bi-house", "comptes:tableau_de_bord", ["comptes:tableau_de_bord"]),
+    ("Créneaux", "bi-clock", "rendezvous:creneaux",
+     ["rendezvous:creneaux", "rendezvous:basculer", "rendezvous:basculer_journee"]),
+    ("Rendez-vous", "bi-calendar-check", "rendezvous:demandes",
+     ["rendezvous:demandes", "rendezvous:note", "rendezvous:annuler"]),
 ]
+
+
+def est_actif(vue, motifs):
+    return any(vue.startswith(m) if m.endswith(":") else vue == m for m in motifs)
 
 
 def navigation(request):
@@ -33,11 +41,8 @@ def navigation(request):
     # Nombre de notifications non lues : pastille sur l'entrée « Rendez-vous »
     non_lues = user.notifications.filter(lue=False).count()
     menu = []
-    for libelle, icone, route in entrees:
-        # Une entrée est active si la page courante appartient à la même
-        # application (ex. toutes les pages « planning:… » activent Planning).
-        espace = route.split(":")[0]
-        actif = vue == route if espace == "comptes" else vue.startswith(espace + ":")
+    for libelle, icone, route, motifs in entrees:
+        actif = est_actif(vue, motifs)
         pastille = non_lues if libelle == "Rendez-vous" else 0
         menu.append({"libelle": libelle, "icone": icone, "url": reverse(route),
                      "actif": actif, "pastille": pastille})

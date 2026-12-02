@@ -33,6 +33,12 @@ def formater(dt):
     return f"{date_format(local, 'l j F')} à {local.hour} h {local.minute:02d}"
 
 
+def formater_jour(jour):
+    """« mardi 8 décembre » à partir d'une date."""
+    from django.utils.formats import date_format
+    return date_format(jour, "l j F")
+
+
 def notifier(destinataire, message):
     Notification.objects.create(destinataire=destinataire, message=message)
 
@@ -77,6 +83,32 @@ def basculer_blocage(psychiatre, creneau):
     return creneau
 
 
+def creneaux_du_jour(psychiatre, jour):
+    """Créneaux futurs du psychiatre pour une date locale donnée."""
+    debut = timezone.make_aware(datetime.combine(jour, time.min))
+    return Creneau.objects.filter(
+        psychiatre=psychiatre, debut__gte=max(debut, timezone.now()), debut__lt=debut + timedelta(days=1)
+    )
+
+
+def bloquer_journee(psychiatre, jour):
+    """Bloque tous les créneaux libres d'une journée (absence, jour férié).
+    Les rendez-vous déjà demandés ne sont PAS annulés automatiquement : le
+    psychiatre décide pour chacun. Renvoie (nombre bloqué, RDV restants)."""
+    creneaux = creneaux_du_jour(psychiatre, jour)
+    if not creneaux.exists():
+        raise RegleRendezVous("Aucun créneau à venir ce jour-là.")
+    occupes = creneaux.filter(rendezvous__statut__in=RendezVous.STATUTS_ACTIFS)
+    bloques = creneaux.filter(bloque=False).exclude(pk__in=occupes).update(bloque=True)
+    restants = RendezVous.objects.filter(creneau__in=occupes, statut__in=RendezVous.STATUTS_ACTIFS)
+    return bloques, list(restants.select_related("creneau", "etudiant"))
+
+
+def rouvrir_journee(psychiatre, jour):
+    """Rouvre tous les créneaux bloqués d'une journée. Renvoie le nombre rouvert."""
+    return creneaux_du_jour(psychiatre, jour).filter(bloque=True).update(bloque=False)
+
+
 def creneaux_disponibles():
     """Créneaux futurs, non bloqués et sans rendez-vous actif."""
     return (
@@ -115,7 +147,7 @@ def demander(etudiant, creneau):
         raise RegleRendezVous(
             "Ce créneau vient d'être demandé par quelqu'un d'autre. Choisis-en un autre dans la liste."
         )
-    notifier(creneau.psychiatre, f"Nouvelle demande de {etudiant.get_full_name()} pour le {formater(creneau.debut)}.")
+    notifier(creneau.psychiatre, f"Nouvelle demande : {etudiant.get_full_name()}, le {formater(creneau.debut)}.")
     return rdv
 
 
@@ -164,4 +196,20 @@ def annuler(utilisateur, rdv):
     else:
         notifier(rdv.etudiant, f"Le psychiatre a annulé ton rendez-vous du {quand}. "
                                f"Tu peux choisir un autre créneau.")
+    return rdv
+
+
+# --- Psychiatre : note privée -----------------------------------------------------------
+
+NOTE_LONGUEUR_MAX = 5000
+
+
+def enregistrer_note(psychiatre, rdv, texte):
+    """Enregistre la note privée (chiffrée par le modèle) d'un RDV confirmé."""
+    if rdv.creneau.psychiatre_id != psychiatre.pk:
+        raise RegleRendezVous("Ce rendez-vous ne fait pas partie de votre agenda.")
+    if rdv.statut != RendezVous.Statut.CONFIRME:
+        raise RegleRendezVous("Les notes ne concernent que les rendez-vous confirmés.")
+    rdv.note_privee = texte.strip()
+    rdv.save(update_fields=["note_privee", "modifie_le"])
     return rdv

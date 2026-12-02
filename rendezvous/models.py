@@ -17,6 +17,8 @@ from django.db import models
 from django.db.models import Q
 from django.utils import timezone
 
+from comptes.chiffrement import ChampChiffre
+
 
 class Creneau(models.Model):
     psychiatre = models.ForeignKey(
@@ -66,6 +68,8 @@ class RendezVous(models.Model):
     )
     creneau = models.ForeignKey(Creneau, on_delete=models.CASCADE, related_name="rendezvous")
     statut = models.CharField(max_length=20, choices=Statut.choices, default=Statut.EN_ATTENTE)
+    # Notes du psychiatre : chiffrées en base, visibles par lui seul
+    note_privee = ChampChiffre("note privée", blank=True, default="")
     cree_le = models.DateTimeField("créé le", auto_now_add=True)
     modifie_le = models.DateTimeField("modifié le", auto_now=True)
 

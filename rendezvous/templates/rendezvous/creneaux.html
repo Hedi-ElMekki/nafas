@@ -14,11 +14,28 @@
     </form>
   </div>
 
-  {% for jour, creneaux in jours %}
+  {% for jour in jours %}
     <details class="jour carte mb-3" {% if forloop.counter <= 2 %}open{% endif %}>
-      <summary class="h5 mb-0">{{ jour|date:"l j F" }}</summary>
-      <div class="mt-2">
-        {% for c in creneaux %}
+      <summary class="h5 mb-0">{{ jour.date|date:"l j F" }}
+        {% if jour.nb_libres == 0 and jour.nb_rdv == 0 %}<span class="statut statut-bloque fs-6 fw-normal"><i class="bi bi-lock" aria-hidden="true"></i>Journée bloquée</span>{% endif %}
+      </summary>
+      {# Actions sur toute la journée (absence, jour férié) #}
+      <div class="d-flex flex-wrap gap-2 mt-3 mb-2">
+        {% if jour.nb_libres %}
+          <form method="post" action="{% url 'rendezvous:basculer_journee' jour.date|date:'Y-m-d' %}" class="m-0" data-attente>
+            {% csrf_token %}<input type="hidden" name="action" value="bloquer">
+            <button type="submit" class="btn btn-secondaire btn-sm"><span class="spinner-border" aria-hidden="true"></span><i class="bi bi-calendar-x" aria-hidden="true"></i>Bloquer toute la journée</button>
+          </form>
+        {% endif %}
+        {% if jour.nb_bloques %}
+          <form method="post" action="{% url 'rendezvous:basculer_journee' jour.date|date:'Y-m-d' %}" class="m-0" data-attente>
+            {% csrf_token %}<input type="hidden" name="action" value="rouvrir">
+            <button type="submit" class="btn btn-secondaire btn-sm"><span class="spinner-border" aria-hidden="true"></span><i class="bi bi-calendar-check" aria-hidden="true"></i>Rouvrir toute la journée</button>
+          </form>
+        {% endif %}
+      </div>
+      <div>
+        {% for c in jour.creneaux %}
           <div class="ligne">
             <span class="heure">{{ c.debut|date:"G \h i" }}</span>
             {% if c.actif %}

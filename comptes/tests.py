@@ -119,3 +119,15 @@ class PagesPubliquesTests(TestCase):
     def test_pages_publiques(self):
         for route in ("comptes:accueil", "comptes:inscription", "comptes:connexion", "comptes:confidentialite"):
             self.assertEqual(self.client.get(reverse(route)).status_code, 200, route)
+
+
+class NavigationActiveTests(TestCase):
+    """Une seule entrée de menu active à la fois (régression trouvée à l'étape 3)."""
+
+    def test_une_seule_entree_active_par_page_psychiatre(self):
+        self.client.force_login(creer(role="psychiatre", email="psy@exemple.com"))
+        for route, attendu in [("rendezvous:creneaux", "Créneaux"), ("rendezvous:demandes", "Rendez-vous"),
+                               ("comptes:tableau_de_bord", "Accueil")]:
+            menu = self.client.get(reverse(route)).context["menu"]
+            actifs = [e["libelle"] for e in menu if e["actif"]]
+            self.assertEqual(actifs, [attendu], route)
