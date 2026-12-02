@@ -1,0 +1,173 @@
+/*
+ * Nafas — styles de l'application.
+ * S'appuie sur Bootstrap 5 (grille, composants) et sur tokens.css (charte).
+ * Les règles UX appliquées sont documentées dans docs/UX.md.
+ */
+
+/* --- Bootstrap aux couleurs de Nafas --------------------------------------- */
+:root {
+  --bs-body-font-family: var(--nafas-police);
+  --bs-body-color: var(--nafas-texte);
+  --bs-body-bg: var(--nafas-lin);
+  --bs-body-font-weight: 350;
+  --bs-link-color: var(--nafas-sauge);
+  --bs-link-color-rgb: 63, 111, 98;
+  --bs-link-hover-color: var(--nafas-foret);
+  --bs-border-radius: var(--nafas-rayon-s);
+  --bs-border-color: #D9E3DE;
+  --bs-secondary-color: var(--nafas-texte-doux);
+  --bs-danger: var(--nafas-corail);
+  --bs-danger-rgb: 184, 74, 51;
+  --bs-focus-ring-color: rgba(63, 111, 98, .35);
+}
+
+body { min-height: 100vh; display: flex; flex-direction: column; }
+h1, h2, h3, .h1, .h2, .h3 { font-weight: 400; letter-spacing: -.015em; }
+h1, .h1 { font-size: clamp(1.75rem, 1.2rem + 2vw, 2.5rem); }
+.texte-doux { color: var(--nafas-texte-doux); }
+
+/* Focus toujours visible (navigation clavier) — NN/g « Button States » */
+:focus-visible {
+  outline: 3px solid var(--nafas-sauge) !important;
+  outline-offset: 2px;
+}
+
+/* --- Boutons : zone tactile ≥ 44 px — NN/g « Touch Target Size » ------------- */
+.btn {
+  --bs-btn-font-weight: 400;
+  --bs-btn-padding-y: .7rem;
+  --bs-btn-padding-x: 1.4rem;
+  min-height: 44px;
+  border-radius: var(--nafas-rayon-pilule);
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+}
+.btn-primary {
+  --bs-btn-bg: var(--nafas-sauge);
+  --bs-btn-border-color: var(--nafas-sauge);
+  --bs-btn-hover-bg: #335C51;
+  --bs-btn-hover-border-color: #335C51;
+  --bs-btn-active-bg: var(--nafas-foret);
+  --bs-btn-active-border-color: var(--nafas-foret);
+  --bs-btn-disabled-bg: #8FA49E;
+  --bs-btn-disabled-border-color: #8FA49E;
+}
+.btn-secondaire {
+  background: var(--nafas-blanc); color: var(--nafas-foret);
+  border: 1px solid #D9E3DE;
+}
+.btn-secondaire:hover { background: var(--nafas-brume); color: var(--nafas-foret); }
+.btn-lien { background: none; border: 0; color: var(--nafas-sauge); text-decoration: underline; }
+.btn-danger { --bs-btn-bg: var(--nafas-corail); --bs-btn-border-color: var(--nafas-corail); }
+.btn:active { transform: translateY(1px); }
+
+/* Bouton en cours d'envoi : spinner à gauche du libellé (classe ajoutée par nafas.js) */
+.btn .spinner-border { display: none; width: 1rem; height: 1rem; border-width: .15em; }
+.btn.en-cours .spinner-border { display: inline-block; }
+
+/* --- En-tête ------------------------------------------------------------------ */
+.entete {
+  background: rgba(247, 245, 240, .92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid #E6E2D8;
+  position: sticky; top: 0; z-index: 1030;
+}
+.entete .logo img { height: 34px; display: block; }
+.nav-principale a {
+  color: var(--nafas-texte-doux); text-decoration: none;
+  padding: .6rem 1rem; border-radius: var(--nafas-rayon-pilule);
+  display: inline-flex; align-items: center; gap: .45rem; min-height: 44px;
+}
+.nav-principale a:hover { background: var(--nafas-brume); color: var(--nafas-foret); }
+/* Onglet actif : contraste fort et fond, jamais grisé — NN/g « Low Contrast » */
+.nav-principale a[aria-current="page"] { background: var(--nafas-menthe); color: var(--nafas-foret); font-weight: 450; }
+.pastille {
+  min-width: 1.35rem; height: 1.35rem; padding: 0 .35rem; border-radius: 999px;
+  background: var(--nafas-corail); color: #fff; font-size: .75rem; line-height: 1.35rem; text-align: center;
+}
+
+/* --- Barre d'onglets mobile (≤ 4 entrées) — NN/g « Mobile Navigation Patterns » */
+.onglets {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 1030;
+  background: var(--nafas-blanc); border-top: 1px solid #E6E2D8;
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.onglets a {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-height: 60px; font-size: .78rem; color: var(--nafas-texte-doux); text-decoration: none; position: relative;
+}
+.onglets a i { font-size: 1.3rem; }
+.onglets a[aria-current="page"] { color: var(--nafas-foret); font-weight: 500; }
+.onglets a[aria-current="page"]::before {
+  content: ""; position: absolute; top: 0; left: 30%; right: 30%; height: 3px;
+  border-radius: 0 0 3px 3px; background: var(--nafas-sauge);
+}
+.onglets .pastille { position: absolute; top: 6px; left: calc(50% + 6px); }
+@media (max-width: 767.98px) {
+  body.avec-onglets main { padding-bottom: 84px; }
+}
+
+/* --- Bandeaux ------------------------------------------------------------------ */
+.bandeau-demo {
+  background: var(--nafas-foret); color: #fff; font-size: .875rem;
+  text-align: center; padding: .45rem 1rem;
+}
+/* Messages persistants : pas de toast qui disparaît — NN/g « Indicators… » */
+.alert { border-radius: var(--nafas-rayon-m); border: 0; display: flex; gap: .75rem; align-items: flex-start; }
+.alert-success { background: var(--nafas-menthe); color: var(--nafas-foret); }
+.alert-info { background: var(--nafas-ciel); color: var(--nafas-foret); }
+.alert-warning { background: #FBE3D3; color: var(--nafas-foret); }
+.alert-danger { background: #F6DED8; color: #7A2E1F; }
+.alert .btn-close { margin-left: auto; }
+
+/* --- Cartes -------------------------------------------------------------------- */
+.carte {
+  background: var(--nafas-blanc); border-radius: var(--nafas-rayon-l);
+  box-shadow: var(--nafas-ombre); padding: 1.5rem;
+}
+@media (min-width: 768px) { .carte { padding: 2rem; } }
+.carte-lien { display: block; color: inherit; text-decoration: none; transition: transform .15s, box-shadow .15s; height: 100%; }
+.carte-lien:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(22,48,43,.06), 0 14px 32px rgba(22,48,43,.12); color: inherit; }
+.icone {
+  width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; font-size: 1.35rem;
+  margin-bottom: 1rem;
+}
+.etiquette {
+  font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--nafas-texte-doux);
+}
+
+/* État vide : explique et propose l'action — NN/g « Empty States » */
+.etat-vide { text-align: center; padding: 2rem 1rem; }
+.etat-vide img { width: 96px; margin-bottom: .75rem; }
+
+/* --- Formulaires (libellé au-dessus, une colonne) — NN/g « Web Form Design » ---- */
+.form-label { font-weight: 450; margin-bottom: .35rem; }
+.obligatoire { color: var(--nafas-corail); margin-right: .15rem; }
+.form-control, .form-select {
+  min-height: 48px; border-radius: var(--nafas-rayon-s); border-color: #C9D6D0; background-color: #fff;
+}
+.form-control:focus, .form-select:focus { border-color: var(--nafas-sauge); box-shadow: 0 0 0 .2rem rgba(63,111,98,.2); }
+.form-text { color: var(--nafas-texte-doux); }
+/* Erreur : bordure + icône + texte, jamais la couleur seule — NN/g « Error Messages » */
+.form-control.is-invalid, .form-select.is-invalid { border-color: var(--nafas-corail); border-width: 2px; background-image: none; }
+.erreur-champ { color: var(--nafas-corail); font-weight: 450; font-size: .925rem; margin-top: .35rem; display: flex; gap: .35rem; }
+.form-check-input { width: 1.35em; height: 1.35em; margin-top: .1em; }
+.form-check-input:checked { background-color: var(--nafas-sauge); border-color: var(--nafas-sauge); }
+.form-check { min-height: 44px; display: flex; gap: .6rem; align-items: flex-start; padding-left: 0; }
+.form-check .form-check-input { margin-left: 0; flex-shrink: 0; }
+.regles-mdp { list-style: none; padding: 0; margin: .4rem 0 0; font-size: .9rem; color: var(--nafas-texte-doux); }
+.regles-mdp li::before { content: "•"; margin-right: .4rem; }
+
+/* --- Pages d'accueil et d'authentification ------------------------------------------ */
+.atmo {
+  background:
+    radial-gradient(120% 80% at 70% 0%, #F4F8F5 0%, rgba(244,248,245,0) 60%),
+    radial-gradient(90% 70% at 10% 100%, #8DB9A8 0%, rgba(141,185,168,0) 70%),
+    linear-gradient(180deg, #E3EEE8 0%, #B9D6C8 55%, #6F9C8B 100%);
+}
+.galet-respire { animation: respire var(--nafas-souffle) ease-in-out infinite; }
+@keyframes respire { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { .galet-respire { animation: none; } }
+
+.pied-page { border-top: 1px solid #E6E2D8; font-size: .875rem; }
+body.brume { --bs-body-bg: var(--nafas-brume); background: var(--nafas-brume); }

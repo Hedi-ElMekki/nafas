@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load static %}
+{# Page provisoire : la fonctionnalité est développée dans une prochaine étape. #}
+{% block titre %}{{ titre }}{% endblock %}
+{% block contenu %}
+<div class="container py-5">
+  <div class="carte etat-vide mx-auto" style="max-width:560px">
+    <img src="{% static 'nafas/img/galet-pensif.svg' %}" alt="">
+    <h1 class="h3">{{ titre }}</h1>
+    <p class="texte-doux">Cette partie de Nafas est en cours de construction.</p>
+    <a class="btn btn-primary" href="{% url 'comptes:tableau_de_bord' %}">Retour à l'accueil</a>
+  </div>
+</div>
+{% endblock %}

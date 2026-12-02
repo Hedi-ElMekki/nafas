@@ -1,0 +1,39 @@
+{% comment %}
+Affiche un champ de formulaire selon les règles UX (docs/UX.md §2) :
+libellé au-dessus, astérisque rouge AVANT le libellé pour les champs
+obligatoires, aide toujours visible, erreur sous le champ (icône + texte +
+bordure), saisie conservée par Django.
+
+Usage : {% include "includes/champ.html" with champ=form.email %}
+Option : masquer_obligatoire=True pour masquer l'astérisque (connexion).
+{% endcomment %}
+{% with id=champ.id_for_label %}
+<div class="mb-4">
+  {% if champ.field.widget.input_type == "checkbox" %}
+    <div class="form-check">
+      <input type="checkbox" name="{{ champ.html_name }}" id="{{ id }}"
+             class="form-check-input {% if champ.errors %}is-invalid{% endif %}"
+             {% if champ.value %}checked{% endif %}
+             {% if champ.field.required %}required aria-required="true"{% endif %}
+             {% if champ.errors or champ.help_text %}aria-describedby="{% if champ.errors %}{{ id }}-erreur{% endif %} {% if champ.help_text %}{{ id }}-aide{% endif %}"{% endif %}
+             {% if champ.errors %}aria-invalid="true"{% endif %}>
+      <label class="form-check-label" for="{{ id }}">
+        {% if champ.field.required %}<span class="obligatoire" aria-hidden="true">*</span>{% endif %}{{ champ.label }}
+      </label>
+    </div>
+  {% else %}
+    <label class="form-label" for="{{ id }}">
+      {% if champ.field.required and not masquer_obligatoire %}<span class="obligatoire" aria-hidden="true">*</span>{% endif %}{{ champ.label }}
+      {% if not champ.field.required %}<span class="texte-doux fw-normal">(facultatif)</span>{% endif %}
+    </label>
+    {{ champ }}
+  {% endif %}
+
+  {% if champ.help_text %}
+    <div id="{{ id }}-aide" class="form-text">{{ champ.help_text|safe }}</div>
+  {% endif %}
+  {% for erreur in champ.errors %}
+    <div id="{{ id }}-erreur" class="erreur-champ"><i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>{{ erreur }}</div>
+  {% endfor %}
+</div>
+{% endwith %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titre %}Créer un compte{% endblock %}
+{% block classe_body %}brume{% endblock %}
+{% block contenu %}
+<div class="container py-4 py-md-5">
+  <div class="carte mx-auto" style="max-width:520px">
+    <div class="text-center mb-4">
+      <img src="{% static 'nafas/img/galet-content.svg' %}" alt="" style="width:88px">
+      <h1 class="h2 mt-2 mb-1">Créer ton compte</h1>
+      <p class="texte-doux mb-0">Pas de pression : quelques informations suffisent.</p>
+    </div>
+
+    {% include "includes/resume_erreurs.html" %}
+
+    {# novalidate : la validation est faite par le serveur, avec nos propres messages #}
+    <form method="post" novalidate data-attente>
+      {% csrf_token %}
+      <p class="small texte-doux"><span class="obligatoire" aria-hidden="true">*</span>Champ obligatoire</p>
+      <div class="row g-0 gx-md-3">
+        <div class="col-md-6">{% include "includes/champ.html" with champ=form.first_name %}</div>
+        <div class="col-md-6">{% include "includes/champ.html" with champ=form.last_name %}</div>
+      </div>
+      {% include "includes/champ.html" with champ=form.email %}
+      {% include "includes/champ.html" with champ=form.password %}
+      <div class="form-check mt-n3 mb-4">
+        <input class="form-check-input" type="checkbox" id="afficher-mdp" data-afficher-mdp="{{ form.password.id_for_label }}">
+        <label class="form-check-label" for="afficher-mdp">Afficher le mot de passe</label>
+      </div>
+      {% include "includes/champ.html" with champ=form.consentement %}
+
+      <button type="submit" class="btn btn-primary w-100 btn-lg">
+        <span class="spinner-border" aria-hidden="true"></span>Créer mon compte
+      </button>
+    </form>
+    <p class="text-center mt-4 mb-0">Tu as déjà un compte ? <a href="{% url 'comptes:connexion' %}">Se connecter</a></p>
+  </div>
+</div>
+{% endblock %}

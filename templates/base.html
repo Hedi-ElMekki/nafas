@@ -1,0 +1,102 @@
+{% load static %}<!doctype html>
+{# Gabarit de base : toutes les pages l'étendent avec {% extends "base.html" %}. #}
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titre %}Nafas{% endblock %} · Nafas</title>
+  <link rel="icon" href="{% static 'nafas/img/favicon.ico' %}">
+  <link rel="apple-touch-icon" href="{% static 'nafas/img/nafas-icone-app-180.png' %}">
+  {# Toutes les dépendances sont servies en local : l'application fonctionne hors ligne. #}
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
+  <link rel="stylesheet" href="{% static 'nafas/css/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'nafas/css/nafas.css' %}">
+  {% block entete_supp %}{% endblock %}
+</head>
+{# hx-headers : HTMX joint le jeton CSRF à chacune de ses requêtes #}
+<body class="{% if menu %}avec-onglets{% endif %} {% block classe_body %}{% endblock %}"
+      hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+
+  <a class="visually-hidden-focusable btn btn-primary m-2 position-absolute" href="#contenu">Aller au contenu</a>
+
+  {% if bandeau_demo %}
+    <div class="bandeau-demo" role="note">
+      <i class="bi bi-info-circle" aria-hidden="true"></i>
+      Version de démonstration : n'entre aucune information personnelle réelle.
+    </div>
+  {% endif %}
+
+  <header class="entete">
+    <div class="container d-flex align-items-center gap-3 py-2">
+      <a class="logo me-auto me-md-4" href="{% if user.is_authenticated %}{% url 'comptes:tableau_de_bord' %}{% else %}{% url 'comptes:accueil' %}{% endif %}">
+        <img src="{% static 'nafas/img/nafas-logo.svg' %}" alt="Nafas, retour à l'accueil">
+      </a>
+
+      {# Navigation principale toujours visible sur ordinateur (pas de menu hamburger) #}
+      {% if menu %}
+        <nav class="nav-principale d-none d-md-flex gap-1 me-auto" aria-label="Navigation principale">
+          {% for entree in menu %}
+            <a href="{{ entree.url }}" {% if entree.actif %}aria-current="page"{% endif %}>
+              <i class="bi {{ entree.icone }}" aria-hidden="true"></i>{{ entree.libelle }}
+            </a>
+          {% endfor %}
+        </nav>
+      {% endif %}
+
+      {% if user.is_authenticated %}
+        <span class="d-none d-lg-inline texte-doux small">{{ user.first_name }}</span>
+        <form method="post" action="{% url 'comptes:deconnexion' %}" class="m-0">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-secondaire btn-sm">
+            <i class="bi bi-box-arrow-right" aria-hidden="true"></i>Se déconnecter
+          </button>
+        </form>
+      {% else %}
+        <a class="btn btn-lien d-none d-sm-inline-flex" href="{% url 'comptes:connexion' %}">Se connecter</a>
+        <a class="btn btn-primary btn-sm" href="{% url 'comptes:inscription' %}">Créer un compte</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <main id="contenu" class="flex-grow-1">
+    {# Messages persistants (pas de toast qui disparaît) : l'utilisateur les ferme lui-même #}
+    {% if messages %}
+      <div class="container pt-3">
+        {% for message in messages %}
+          <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible" role="status">
+            <i class="bi {% if message.tags == 'success' %}bi-check-circle{% elif message.tags == 'error' %}bi-exclamation-circle{% else %}bi-info-circle{% endif %}" aria-hidden="true"></i>
+            <div>{{ message }}</div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer ce message"></button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% block contenu %}{% endblock %}
+  </main>
+
+  <footer class="pied-page py-4 mt-5 {% if menu %}d-none d-md-block{% endif %}">
+    <div class="container d-flex flex-wrap gap-3 justify-content-between texte-doux">
+      <span>Nafas ne remplace pas un professionnel de santé.</span>
+      <a href="{% url 'comptes:confidentialite' %}">Confidentialité</a>
+    </div>
+  </footer>
+
+  {# Barre d'onglets mobile : 4 entrées au maximum, toujours visibles #}
+  {% if menu %}
+    <nav class="onglets d-md-none" aria-label="Navigation principale">
+      {% for entree in menu %}
+        <a href="{{ entree.url }}" {% if entree.actif %}aria-current="page"{% endif %}>
+          <i class="bi {{ entree.icone }}" aria-hidden="true"></i>{{ entree.libelle }}
+        </a>
+      {% endfor %}
+    </nav>
+  {% endif %}
+
+  <script src="{% static 'vendor/bootstrap.bundle.min.js' %}"></script>
+  <script src="{% static 'vendor/htmx.min.js' %}"></script>
+  <script src="{% static 'nafas/js/nafas.js' %}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

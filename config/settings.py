@@ -52,6 +52,10 @@ ALLOWED_HOSTS = [h.strip() for h in env("DJANGO_ALLOWED_HOSTS", "127.0.0.1,local
 FIELD_ENCRYPTION_KEY = env("FIELD_ENCRYPTION_KEY", obligatoire=True)
 
 
+# Affiche le bandeau « version de démonstration, pas de données réelles »
+BANDEAU_DEMO = env_bool("NAFAS_BANDEAU_DEMO", True)
+
+
 # --- Applications -------------------------------------------------------------
 
 INSTALLED_APPS = [
@@ -94,6 +98,8 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "django.template.context_processors.i18n",
+                "comptes.context_processors.navigation",  # menu selon le rôle
+                "comptes.context_processors.demo",        # bandeau de démonstration
             ],
         },
     },

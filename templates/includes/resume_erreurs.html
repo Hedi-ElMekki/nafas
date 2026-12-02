@@ -1,0 +1,19 @@
+{% comment %}
+Récapitulatif des erreurs en haut du formulaire, avec un lien vers chaque
+champ concerné. Il complète (sans les remplacer) les erreurs affichées
+sous chaque champ (NN/g : Errors in Forms).
+{% endcomment %}
+{% if form.errors %}
+  <div class="alert alert-danger" role="alert">
+    <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+    <div>
+      <strong>{% if form.errors|length == 1 %}Un point à corriger{% else %}{{ form.errors|length }} points à corriger{% endif %} :</strong>
+      <ul class="mb-0 ps-3">
+        {% for erreur in form.non_field_errors %}<li>{{ erreur }}</li>{% endfor %}
+        {% for champ in form %}{% for erreur in champ.errors %}
+          <li><a href="#{{ champ.id_for_label }}" class="link-danger">{{ champ.label }}</a> : {{ erreur }}</li>
+        {% endfor %}{% endfor %}
+      </ul>
+    </div>
+  </div>
+{% endif %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titre %}Se connecter{% endblock %}
+{% block contenu %}
+<div class="container py-4 py-md-5">
+  <div class="carte mx-auto" style="max-width:460px">
+    <div class="text-center mb-4">
+      <img src="{% static 'nafas/img/galet-calme.svg' %}" alt="" style="width:88px">
+      <h1 class="h2 mt-2 mb-1">Content de te revoir</h1>
+      <p class="texte-doux mb-0">Connecte-toi pour retrouver ton espace.</p>
+    </div>
+
+    {% include "includes/resume_erreurs.html" %}
+
+    <form method="post" novalidate data-attente>
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      {# Formulaire de connexion : pas d'astérisque (NN/g : Required Fields) #}
+      {% include "includes/champ.html" with champ=form.username masquer_obligatoire=True %}
+      {% include "includes/champ.html" with champ=form.password masquer_obligatoire=True %}
+      <div class="form-check mt-n3 mb-4">
+        <input class="form-check-input" type="checkbox" id="afficher-mdp" data-afficher-mdp="{{ form.password.id_for_label }}">
+        <label class="form-check-label" for="afficher-mdp">Afficher le mot de passe</label>
+      </div>
+      <button type="submit" class="btn btn-primary w-100 btn-lg">
+        <span class="spinner-border" aria-hidden="true"></span>Se connecter
+      </button>
+    </form>
+    <p class="text-center mt-4 mb-0">Pas encore de compte ? <a href="{% url 'comptes:inscription' %}">Créer un compte</a></p>
+  </div>
+</div>
+{% endblock %}

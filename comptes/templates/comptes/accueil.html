@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load static %}
+{# Page publique : présente Nafas en quelques secondes (conclusion d'abord, texte court). #}
+{% block titre %}Respire. Parle. Avance.{% endblock %}
+{% block contenu %}
+<section class="atmo">
+  <div class="container py-5">
+    <div class="row align-items-center g-4 py-md-5">
+      <div class="col-md-7">
+        <p class="etiquette mb-2">Pour les étudiants de l'ISTMT</p>
+        <h1 class="display-4 mb-3" style="font-weight:400;letter-spacing:-.03em">Ça va,<br><span style="color:var(--nafas-sauge)">vraiment ?</span></h1>
+        <p class="fs-5 mb-4" style="max-width:34rem">Nafas t'aide à souffler quand le stress monte, à organiser ta semaine et à prendre rendez-vous avec le psychiatre de l'institut, sans avoir à te justifier.</p>
+        <div class="d-flex flex-wrap gap-2">
+          <a class="btn btn-primary btn-lg" href="{% url 'comptes:inscription' %}">Créer mon compte</a>
+          <a class="btn btn-secondaire btn-lg" href="{% url 'comptes:connexion' %}">J'ai déjà un compte</a>
+        </div>
+      </div>
+      <div class="col-md-5 text-center">
+        <img class="galet-respire" src="{% static 'nafas/img/galet-calme.svg' %}" alt="Galet, la mascotte de Nafas, les yeux fermés et souriant" style="width:min(320px,70%)">
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container py-5">
+  <h2 class="h3 mb-4">Ce que Nafas fait pour toi</h2>
+  <div class="row g-3">
+    <div class="col-md-4">
+      <div class="carte h-100">
+        <span class="icone" style="background:var(--nafas-menthe)"><i class="bi bi-chat-heart" aria-hidden="true"></i></span>
+        <h3 class="h5">Parler à Galet</h3>
+        <p class="texte-doux mb-0">Un assistant automatique qui t'écoute, t'aide à respirer et te donne des conseils adaptés à ta semaine.</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="carte h-100">
+        <span class="icone" style="background:#FBE3D3"><i class="bi bi-calendar-heart" aria-hidden="true"></i></span>
+        <h3 class="h5">Voir le psychiatre</h3>
+        <p class="texte-doux mb-0">Réserve un créneau le mardi, en deux clics. Aucun motif demandé.</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="carte h-100">
+        <span class="icone" style="background:var(--nafas-ciel)"><i class="bi bi-grid-3x3-gap" aria-hidden="true"></i></span>
+        <h3 class="h5">Organiser ta semaine</h3>
+        <p class="texte-doux mb-0">Ajoute tes cours et tes examens : Nafas repère tes créneaux libres pour réviser et faire des pauses.</p>
+      </div>
+    </div>
+  </div>
+  <p class="texte-doux small mt-4 mb-0"><i class="bi bi-shield-lock" aria-hidden="true"></i> Tes messages sont chiffrés. Le psychiatre n'a jamais accès à tes conversations avec Galet. <a href="{% url 'comptes:confidentialite' %}">En savoir plus</a></p>
+</section>
+{% endblock %}

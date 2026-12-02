@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block titre %}Accueil{% endblock %}
+{% block contenu %}
+<div class="container py-4 py-md-5">
+  <h1 class="mb-1">Bonjour {{ user.get_full_name }}</h1>
+  <p class="texte-doux mb-4">Voici l'essentiel de vos consultations.</p>
+
+  <div class="row g-3">
+    <div class="col-md-6">
+      <div class="carte h-100">
+        <p class="etiquette mb-2">Demandes en attente</p>
+        <p class="texte-doux">Aucune demande pour le moment. Les nouvelles demandes des étudiants apparaîtront ici.</p>
+        <a class="btn btn-secondaire" href="{% url 'rendezvous:demandes' %}">Voir les rendez-vous</a>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="carte h-100">
+        <p class="etiquette mb-2">Créneaux du mardi</p>
+        <p class="texte-doux">Aucun créneau ouvert. Générez les créneaux des prochains mardis pour que les étudiants puissent réserver.</p>
+        <a class="btn btn-primary" href="{% url 'rendezvous:creneaux' %}">Gérer mes créneaux</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

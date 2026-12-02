@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load static %}
+{# Tableau de bord étudiant : un « hub » vers les trois fonctions principales. #}
+{% block titre %}Accueil{% endblock %}
+{% block contenu %}
+<div class="container py-4 py-md-5">
+  <div class="d-flex align-items-center gap-3 mb-4">
+    <img class="galet-respire" src="{% static 'nafas/img/galet-calme.svg' %}" alt="" style="width:72px">
+    <div>
+      <h1 class="mb-1">Bonjour {{ user.first_name }}</h1>
+      <p class="texte-doux mb-0">Qu'est-ce qui te ferait du bien aujourd'hui ?</p>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-md-4">
+      <a class="carte carte-lien" href="{% url 'chatbot:conversation' %}">
+        <span class="icone" style="background:var(--nafas-menthe)"><i class="bi bi-chat-heart" aria-hidden="true"></i></span>
+        <h2 class="h5">Parler à Galet</h2>
+        <p class="texte-doux mb-0">Écris ce que tu ressens, comme ça vient.</p>
+      </a>
+    </div>
+    <div class="col-md-4">
+      <div class="carte h-100">
+        <span class="icone" style="background:#FBE3D3"><i class="bi bi-calendar-heart" aria-hidden="true"></i></span>
+        <h2 class="h5">Prochain rendez-vous</h2>
+        {# État vide : expliquer et proposer l'action (NN/g : Empty States) #}
+        <p class="texte-doux">Aucun rendez-vous prévu. Le psychiatre de l'institut reçoit le mardi, de 8 h à 14 h.</p>
+        <a class="btn btn-secondaire" href="{% url 'rendezvous:index' %}">Voir les créneaux</a>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="carte h-100">
+        <span class="icone" style="background:var(--nafas-ciel)"><i class="bi bi-grid-3x3-gap" aria-hidden="true"></i></span>
+        <h2 class="h5">Ma semaine</h2>
+        <p class="texte-doux">Ajoute tes cours et tes examens pour que Galet t'aide à placer révisions et pauses.</p>
+        <a class="btn btn-secondaire" href="{% url 'planning:semaine' %}">Ajouter mon emploi du temps</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

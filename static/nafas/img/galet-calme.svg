@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <radialGradient id="g" cx="40%" cy="32%" r="75%">
+      <stop offset="0" stop-color="#E6F4EC"/>
+      <stop offset=".55" stop-color="#CFE8DC"/>
+      <stop offset="1" stop-color="#A9D3C0"/>
+    </radialGradient>
+    <filter id="flou" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
+  </defs>
+  <!-- halo doux autour du corps -->
+  <path d="M100 44C148 44 178 74 177 114C176 154 144 178 100 178C55 178 23 155 23 113C23 73 54 44 100 44Z" fill="#CFE8DC" opacity=".7" filter="url(#flou)"/>
+  <path d="M100 44C148 44 178 74 177 114C176 154 144 178 100 178C55 178 23 155 23 113C23 73 54 44 100 44Z" fill="url(#g)"/>
+  <!-- le souffle : le point du logo -->
+  <circle cx="100" cy="20" r="9" fill="#3F6F62"/>
+  <path d="M66 108q10 9 20 0M114 108q10 9 20 0" fill="none" stroke="#16302B" stroke-width="6" stroke-linecap="round"/>
+  <path d="M84 130q16 13 32 0" fill="none" stroke="#16302B" stroke-width="6" stroke-linecap="round"/>
+  <!-- reflet -->
+  <ellipse cx="68" cy="72" rx="16" ry="8" fill="#fff" opacity=".45" transform="rotate(-25 68 72)"/>
+</svg>

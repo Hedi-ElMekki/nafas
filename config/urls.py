@@ -1,12 +1,15 @@
 """
-Routes principales du projet : chaque application ajoutera ses propres
-routes ici avec include() au fil des étapes.
+Routes principales du projet : chaque application déclare ses propres
+routes dans son fichier urls.py, incluses ici avec un préfixe.
 """
 
 from django.contrib import admin
-from django.urls import path
+from django.urls import include, path
 
 urlpatterns = [
-    # Interface d'administration générée par Django
-    path("admin/", admin.site.urls),
+    path("admin/", admin.site.urls),                    # administration Django
+    path("", include("comptes.urls")),                  # accueil, comptes
+    path("parler/", include("chatbot.urls")),           # chatbot
+    path("rendez-vous/", include("rendezvous.urls")),   # rendez-vous
+    path("planning/", include("planning.urls")),        # emploi du temps, examens
 ]
