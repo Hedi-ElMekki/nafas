@@ -171,3 +171,17 @@ class EnTetesSecuriteTests(TestCase):
         reponse = client.post(reverse("comptes:connexion"), {"username": "a@b.c", "password": "x"})
         self.assertEqual(reponse.status_code, 403)
         self.assertContains(reponse, "La page a expiré", status_code=403)
+
+
+class DonneesDemoTests(TestCase):
+    def test_commande_relancable_et_sans_effet_sur_les_autres_comptes(self):
+        from django.core.management import call_command
+        reel = creer("vrai.etudiant@exemple.com")
+        call_command("charger_demo", stdout=open("/dev/null", "w"))
+        call_command("charger_demo", stdout=open("/dev/null", "w"))   # 2e fois : pas de doublon ni d'erreur
+        self.assertEqual(Utilisateur.objects.filter(email__endswith="@nafas.test").count(), 5)
+        self.assertTrue(Utilisateur.objects.filter(pk=reel.pk).exists())
+        amira = Utilisateur.objects.get(email="etudiant@nafas.test")
+        self.assertEqual(amira.cours.count(), 18)
+        self.assertEqual(RendezVous.objects.filter(statut="en_attente").count(), 1)
+        self.assertTrue(self.client.login(username="etudiant@nafas.test", password="Nafas-demo-2026"))

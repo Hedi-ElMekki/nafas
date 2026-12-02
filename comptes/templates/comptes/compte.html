@@ -32,5 +32,9 @@
     <p class="texte-doux">Pour modifier ou supprimer un compte psychiatre, contactez l'administration de l'institut.</p>
   {% endif %}
   <p class="mt-4"><a href="{% url 'comptes:confidentialite' %}">Comment Nafas protège tes données</a></p>
+  <form method="post" action="{% url 'comptes:deconnexion' %}" class="mt-3">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-secondaire"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Se déconnecter</button>
+  </form>
 </div>
 {% endblock %}

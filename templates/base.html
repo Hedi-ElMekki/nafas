@@ -23,7 +23,7 @@
   {% if bandeau_demo %}
     <div class="bandeau-demo" role="note">
       <i class="bi bi-info-circle" aria-hidden="true"></i>
-      Version de démonstration : n'entre aucune information personnelle réelle.
+      Version de démonstration : n'entre aucune information personnelle réelle.
     </div>
   {% endif %}
 
@@ -46,8 +46,9 @@
 
       {% if user.is_authenticated %}
         <a class="btn btn-lien btn-sm text-decoration-none" href="{% url 'comptes:compte' %}" {% if request.resolver_match.view_name == "comptes:compte" %}aria-current="page"{% endif %}>
-          <i class="bi bi-person-circle" aria-hidden="true"></i><span class="d-none d-sm-inline">Mon compte</span><span class="visually-hidden d-sm-none">Mon compte</span></a>
-        <form method="post" action="{% url 'comptes:deconnexion' %}" class="m-0">
+          <i class="bi bi-person-circle" aria-hidden="true"></i>Mon compte</a>
+        {# Sur mobile, la déconnexion est dans « Mon compte » (place limitée, icônes toujours libellées) #}
+        <form method="post" action="{% url 'comptes:deconnexion' %}" class="m-0 d-none d-md-block">
           {% csrf_token %}
           <button type="submit" class="btn btn-secondaire btn-sm">
             <i class="bi bi-box-arrow-right" aria-hidden="true"></i>Se déconnecter

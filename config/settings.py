@@ -24,7 +24,8 @@ load_dotenv(BASE_DIR / ".env")
 def env(nom, defaut=None, obligatoire=False):
     """Lit une variable d'environnement ; s'arrête avec un message clair
     si une variable obligatoire est absente."""
-    valeur = os.environ.get(nom, defaut)
+    # Une valeur vide (« NOM= » dans .env) compte comme absente : on prend la valeur par défaut
+    valeur = os.environ.get(nom) or defaut
     if obligatoire and not valeur:
         raise ImproperlyConfigured(
             f"La variable {nom} est manquante : copiez .env.example en .env "
@@ -77,6 +78,7 @@ INSTALLED_APPS = [
 # Chaque requête traverse ces couches dans l'ordre (sécurité, session, langue…)
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",  # sert CSS/JS/polices quand DEBUG=False
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",  # choix de la langue (fr / en / ar)
     "django.middleware.common.CommonMiddleware",
@@ -146,8 +148,10 @@ SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 SESSION_COOKIE_HTTPONLY = True            # cookie inaccessible au JavaScript
 
 # --- Sécurité en ligne (DEBUG=False) ---------------------------------------------------------
-# En local (DEBUG=True), ces réglages sont désactivés pour pouvoir travailler en HTTP.
-if not DEBUG:
+# Activés si DJANGO_HTTPS=True (par défaut : dès que DEBUG=False). Pour une démo locale
+# « comme en production » (DEBUG=False) mais en HTTP, mettre DJANGO_HTTPS=False.
+HTTPS = env_bool("DJANGO_HTTPS", not DEBUG)
+if HTTPS:
     SESSION_COOKIE_SECURE = True          # cookies envoyés uniquement en HTTPS
     CSRF_COOKIE_SECURE = True
     SECURE_SSL_REDIRECT = env_bool("DJANGO_SSL_REDIRECT", True)        # HTTP -> HTTPS
@@ -195,7 +199,12 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
-STATIC_ROOT = BASE_DIR / "staticfiles"  # rempli par « collectstatic » pour la mise en ligne
+STATIC_ROOT = BASE_DIR / "staticfiles"  # rempli par « collectstatic » (DEBUG=False / mise en ligne)
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    # Fichiers statiques compressés par WhiteNoise (gzip / brotli)
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
+}
 
 
 # --- Chatbot : fournisseurs d'IA compatibles avec l'API OpenAI ----------------------
