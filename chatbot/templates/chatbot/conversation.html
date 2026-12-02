@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titre %}Parler à Galet{% endblock %}
+{% block contenu %}
+<div class="container chat py-3 py-md-4">
+  {# En-tête : dire clairement que c'est un robot et ce qu'il n'est pas (NN/g : Chatbots) #}
+  <div class="chat-entete">
+    <img class="galet-respire" src="{% static 'nafas/img/galet-calme.svg' %}" alt="" width="52">
+    <div class="me-auto">
+      <h1 class="h4 mb-0">Galet</h1>
+      <p class="small texte-doux mb-0">Assistant automatique · ne remplace pas un professionnel de santé</p>
+    </div>
+    {% if historique %}
+      <a class="btn btn-lien btn-sm" href="{% url 'chatbot:effacer' %}"><i class="bi bi-trash" aria-hidden="true"></i>Effacer</a>
+    {% endif %}
+  </div>
+  <p class="avertissement-chat"><i class="bi bi-shield-lock" aria-hidden="true"></i>
+    Tes messages sont chiffrés et seul toi peux les lire. N'écris ni ton nom ni d'informations personnelles.</p>
+
+  {# Fil de discussion : role="log" annonce les nouveaux messages aux lecteurs d'écran #}
+  <div id="fil" class="fil" role="log" aria-live="polite" aria-label="Conversation avec Galet">
+    {% for m in historique %}
+      {% include "chatbot/_message.html" %}
+    {% empty %}
+      <div class="accueil-chat">
+        <h2 class="h3">Qu'est-ce qui te pèse aujourd'hui ?</h2>
+        <p class="texte-doux">Pas besoin des bons mots. Écris comme ça vient,<br>ou choisis une suggestion.</p>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div id="attente" class="attente" aria-live="polite">
+    <span class="points" aria-hidden="true"><i></i><i></i><i></i></span> Galet réfléchit…
+  </div>
+
+  <div class="zone-bas">
+    {% include "chatbot/_suggestions.html" %}
+    <form id="zone-saisie" class="saisie-chat" method="post" action="{% url 'chatbot:envoyer' %}"
+          hx-post="{% url 'chatbot:envoyer' %}" hx-target="#fil" hx-swap="beforeend"
+          hx-indicator="#attente" hx-disabled-elt="#zone-saisie button, .suggestions button">
+      {% csrf_token %}
+      <label for="id_texte" class="visually-hidden">Ton message</label>
+      <textarea id="id_texte" name="texte" rows="1" maxlength="1000" required
+                placeholder="Écris ce que tu ressens…"></textarea>
+      <button type="submit" class="btn btn-primary envoyer"><i class="bi bi-arrow-up" aria-hidden="true"></i><span class="visually-hidden">Envoyer</span></button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'nafas/js/chat.js' %}"></script>{% endblock %}

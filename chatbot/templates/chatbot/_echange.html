@@ -1,0 +1,3 @@
+{# Réponse HTMX : les nouvelles bulles (ajoutées à #fil) + suggestions et bouton RDV mis à jour. #}
+{% for m in nouveaux %}{% include "chatbot/_message.html" %}{% endfor %}
+{% include "chatbot/_suggestions.html" with oob=True %}

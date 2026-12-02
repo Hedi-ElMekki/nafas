@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titre %}Effacer la conversation{% endblock %}
+{% block contenu %}
+<div class="container py-5" style="max-width:560px">
+  <div class="carte">
+    <h1 class="h3">Effacer toute ta conversation avec Galet ?</h1>
+    <p class="texte-doux">{{ nombre }} message{{ nombre|pluralize }} {{ nombre|pluralize:"sera,seront" }} supprimé{{ nombre|pluralize }} définitivement. Cette action ne peut pas être défaite.</p>
+    <form method="post" class="d-flex flex-wrap gap-2 mt-4" data-attente>
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger"><span class="spinner-border" aria-hidden="true"></span>Effacer la conversation</button>
+      <a class="btn btn-secondaire" href="{% url 'chatbot:conversation' %}">Garder la conversation</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

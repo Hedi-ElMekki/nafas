@@ -1,0 +1,18 @@
+{# Protocole de crise : clair, sans mascotte, numéros cliquables. Jamais bloquant (pas de fenêtre modale). #}
+<div class="msg">
+  <div class="bloc-crise" role="alert">
+    <p class="etiquette-crise mb-1"><i class="bi bi-heart-pulse" aria-hidden="true"></i> Tu n'es pas seul·e</p>
+    <p class="mb-3">{{ m.contenu|linebreaksbr }}</p>
+    <ul class="list-unstyled d-grid gap-2 mb-3">
+      {% for n in numeros %}
+        <li><a class="numero-crise" href="tel:{{ n.numero|cut:' ' }}"><i class="bi bi-telephone" aria-hidden="true"></i>
+          <span class="me-auto">{{ n.nom }}</span><strong>{{ n.numero }}</strong></a></li>
+      {% endfor %}
+    </ul>
+    {% if contact_institut %}
+      <p class="mb-3"><strong>À l'institut :</strong> {{ contact_institut.nom }}{% if contact_institut.detail %} — {{ contact_institut.detail }}{% endif %}{% if contact_institut.numero %} — <a href="tel:{{ contact_institut.numero|cut:' ' }}">{{ contact_institut.numero }}</a>{% endif %}</p>
+    {% endif %}
+    <p class="small mb-3">En cas de danger immédiat, appelle le 190 ou rends-toi aux urgences les plus proches.</p>
+    <a class="btn btn-primary" href="{% url 'rendezvous:index' %}"><i class="bi bi-calendar-heart" aria-hidden="true"></i>Prendre rendez-vous avec le psychiatre</a>
+  </div>
+</div>

@@ -1,0 +1,11 @@
+{# Suggestions de relance + bouton rendez-vous. Remplacés à chaque réponse (hx-swap-oob). #}
+<div id="suggestions" class="suggestions" {% if oob %}hx-swap-oob="true"{% endif %}>
+  {% for s in suggestions %}
+    <button type="button" class="chip" hx-post="{% url 'chatbot:envoyer' %}" hx-vals='{"texte": "{{ s|escapejs }}"}'
+            hx-target="#fil" hx-swap="beforeend" hx-indicator="#attente" hx-disabled-elt="#zone-saisie button, .suggestions button">{{ s }}</button>
+  {% endfor %}
+</div>
+<div id="barre-rdv" {% if oob %}hx-swap-oob="true"{% endif %}>
+  <a class="btn {% if proposer_rdv %}btn-primary{% else %}btn-secondaire{% endif %} btn-sm" href="{% url 'rendezvous:index' %}">
+    <i class="bi bi-calendar-heart" aria-hidden="true"></i>Prendre rendez-vous avec le psychiatre</a>
+</div>

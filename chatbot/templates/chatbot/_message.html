@@ -1,0 +1,12 @@
+{% load static %}
+{# Une bulle de conversation. linebreaksbr échappe le HTML (protection XSS) avant d'ajouter les retours à la ligne. #}
+{% if m.auteur == "etudiant" %}
+  <div class="msg msg-moi"><div class="bulle moi">{{ m.contenu|linebreaksbr }}</div></div>
+{% elif m.source == "crise" %}
+  {% include "chatbot/_crise.html" %}
+{% else %}
+  <div class="msg msg-galet">
+    <img class="avatar" src="{% static 'nafas/img/galet-ecoute.svg' %}" alt="">
+    <div class="bulle bot"><span class="visually-hidden">Galet : </span>{{ m.contenu|linebreaksbr }}</div>
+  </div>
+{% endif %}

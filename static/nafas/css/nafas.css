@@ -241,3 +241,57 @@ details.jour[open] > summary::after { transform: rotate(180deg); }
 /* Compte à rebours des examens */
 .rebours { border-radius: 999px; padding: .3rem .8rem; font-size: .85rem; background: var(--nafas-ciel); white-space: nowrap; }
 .rebours.proche { background: #FBE3D3; font-weight: 500; }
+
+/* --- Chat Galet ---------------------------------------------------------------------- */
+.chat { max-width: 760px; }
+.chat-entete { display: flex; align-items: center; gap: .75rem; }
+.avertissement-chat { font-size: .85rem; color: var(--nafas-texte-doux); background: var(--nafas-brume); border-radius: 12px; padding: .5rem .8rem; margin: .75rem 0 1rem; }
+.fil { display: flex; flex-direction: column; gap: .75rem; min-height: 40vh; padding-bottom: 1rem; }
+.msg { display: flex; align-items: flex-end; gap: .5rem; }
+.msg-moi { justify-content: flex-end; }
+.msg .avatar { width: 34px; flex-shrink: 0; }
+.msg .bulle { max-width: 85%; overflow-wrap: anywhere; }
+.accueil-chat { text-align: center; margin: auto 0; padding: 2rem 0; }
+
+/* Indicateur « Galet réfléchit… » : visible seulement pendant la requête HTMX */
+.attente { display: none; color: var(--nafas-texte-doux); font-size: .9rem; padding: 0 0 .75rem 2.6rem; }
+.attente.htmx-request { display: block; }
+.points i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--nafas-sauge); margin-right: 3px; animation: point 1.2s infinite; }
+.points i:nth-child(2) { animation-delay: .2s; } .points i:nth-child(3) { animation-delay: .4s; }
+@keyframes point { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+
+/* Zone de saisie collée en bas, au-dessus de la barre d'onglets sur mobile */
+.zone-bas { position: sticky; bottom: 0; background: var(--nafas-lin); padding: .5rem 0 .9rem; z-index: 5; }
+@media (max-width: 767.98px) { .zone-bas { bottom: 60px; } }
+.suggestions { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .6rem; }
+.suggestions .chip { border: 0; min-height: 44px; font-size: .95rem; cursor: pointer; }
+.suggestions .chip:hover { background: var(--nafas-menthe); }
+#barre-rdv { margin-bottom: .6rem; }
+.saisie-chat { display: flex; align-items: flex-end; gap: .5rem; background: #fff; border-radius: 22px; padding: .45rem .45rem .45rem 1rem; box-shadow: var(--nafas-ombre); }
+.saisie-chat textarea { flex: 1; border: 0; resize: none; outline: none; padding: .55rem 0; font: inherit; max-height: 160px; background: transparent; }
+.saisie-chat:focus-within { outline: 3px solid rgba(63,111,98,.35); }
+.saisie-chat .envoyer { width: 44px; height: 44px; padding: 0; border-radius: 14px; flex-shrink: 0; }
+
+/* Protocole de crise : couleur Corail réservée à l'urgence */
+.bloc-crise { width: 100%; background: #fff; border: 2px solid var(--nafas-corail); border-radius: var(--nafas-rayon-l); padding: 1.25rem; }
+.etiquette-crise { color: var(--nafas-corail); font-weight: 500; letter-spacing: .04em; text-transform: uppercase; font-size: .85rem; }
+.numero-crise { display: flex; align-items: center; gap: .75rem; min-height: 48px; padding: .6rem .9rem; border-radius: 14px; background: #F6DED8; color: #5E2216; text-decoration: none; }
+.numero-crise:hover { background: #F0CFC6; color: #5E2216; }
+.numero-crise strong { font-size: 1.1rem; letter-spacing: .02em; }
+
+/* Bulles et suggestions (styles de la charte, repris dans l'application) */
+.bulle { padding: .75rem 1rem; border-radius: 20px; line-height: 1.5; }
+.bulle.bot { background: #fff; border-top-left-radius: 6px; box-shadow: var(--nafas-ombre); }
+.bulle.moi { background: var(--nafas-menthe); border-top-right-radius: 6px; }
+.chip {
+  display: inline-flex; align-items: center; gap: .5rem; background: #fff; color: var(--nafas-foret);
+  border-radius: 14px; padding: .6rem 1rem; box-shadow: var(--nafas-ombre); white-space: nowrap;
+}
+.saisie-chat textarea:focus-visible { outline: none !important; }  /* le contour est porté par .saisie-chat */
+@media (max-width: 767.98px) {
+  /* Mobile : suggestions sur une ligne qui défile, pour garder de la place à la conversation */
+  .suggestions { flex-wrap: nowrap; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: none; }
+  .suggestions::-webkit-scrollbar { display: none; }
+  .suggestions .chip { flex-shrink: 0; }
+  .chat-entete h1 + p { font-size: .8rem; }
+}
