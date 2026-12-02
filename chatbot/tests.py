@@ -7,7 +7,9 @@ Lancer avec : python manage.py test chatbot
 from datetime import time, timedelta
 
 from django.db import connection
-from django.test import TestCase
+from unittest import mock
+
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -36,6 +38,7 @@ class DetectionCriseTests(TestCase):
             self.assertIsNone(crise.detecter(texte), texte)
 
 
+@override_settings(CHATBOT_FOURNISSEURS=[])  # pas d'appel réseau : moteur à règles seul
 class MoteurTests(TestCase):
     def setUp(self):
         self.etu = etudiant()
@@ -89,6 +92,7 @@ class MoteurTests(TestCase):
         self.assertEqual(MessageChat.objects.first().contenu, "Je dors très mal en ce moment")
 
 
+@override_settings(CHATBOT_FOURNISSEURS=[])
 class VuesChatTests(TestCase):
     def setUp(self):
         self.etu = etudiant()
@@ -98,7 +102,7 @@ class VuesChatTests(TestCase):
     def test_envoi_htmx_renvoie_les_deux_bulles(self):
         reponse = self.client.post(self.url, {"texte": "Bonjour"}, HTTP_HX_REQUEST="true")
         self.assertContains(reponse, "msg-moi")
-        self.assertContains(reponse, "Salut Amira")
+        self.assertContains(reponse, "Qu&#x27;est-ce qui te pèse")
         self.assertContains(reponse, 'hx-swap-oob="true"')
 
     def test_envoi_sans_javascript(self):
@@ -136,3 +140,66 @@ class VuesChatTests(TestCase):
                                               password="souffle-calme-2026", role="psychiatre")
         self.client.force_login(psy)
         self.assertEqual(self.client.get(reverse("chatbot:conversation")).status_code, 403)
+
+
+# --- IA (appels réseau simulés avec mock : aucun vrai appel pendant les tests) --------------
+
+FOURNISSEURS_TEST = [
+    {"nom": "groq", "cle": "cle-groq", "url": "https://groq.test", "modele": "modele-groq"},
+    {"nom": "gemini", "cle": "cle-gemini", "url": "https://gemini.test", "modele": "modele-gemini"},
+]
+
+
+def reponse_api(texte):
+    return mock.Mock(choices=[mock.Mock(message=mock.Mock(content=texte))])
+
+
+@override_settings(CHATBOT_FOURNISSEURS=FOURNISSEURS_TEST)
+class IATests(TestCase):
+    def setUp(self):
+        self.etu = etudiant()   # Amira Test, etu@exemple.com
+
+    @mock.patch("chatbot.ia.OpenAI")
+    def test_reponse_ia_et_aucune_donnee_d_identite_envoyee(self, OpenAI):
+        OpenAI.return_value.chat.completions.create.return_value = reponse_api("Je t'entends. On respire ?")
+        moteur.traiter(self.etu, "Bonjour")                 # réponse de bienvenue dans l'historique
+        _, galet, _ = moteur.traiter(self.etu, "je stresse pour lundi")
+        self.assertEqual(galet.source, MessageChat.Source.IA)
+        self.assertEqual(galet.contenu, "Je t'entends. On respire ?")
+        envoye = str(OpenAI.return_value.chat.completions.create.call_args.kwargs["messages"])
+        for interdit in ("Amira", "etu@exemple.com", "Test"):
+            self.assertNotIn(interdit, envoye)
+        self.assertIn("je stresse pour lundi", envoye)       # le message courant est bien transmis
+
+    @mock.patch("chatbot.ia.OpenAI")
+    def test_bascule_vers_gemini_puis_vers_les_regles(self, OpenAI):
+        create = OpenAI.return_value.chat.completions.create
+        create.side_effect = [TimeoutError(), reponse_api("Réponse de Gemini")]
+        _, galet, _ = moteur.traiter(self.etu, "je stresse")
+        self.assertEqual(galet.contenu, "Réponse de Gemini")
+        self.assertEqual([c.kwargs["base_url"] for c in OpenAI.call_args_list], ["https://groq.test", "https://gemini.test"])
+        create.side_effect = ConnectionError()               # plus d'Internet : les deux échouent
+        _, galet, _ = moteur.traiter(self.etu, "je dors mal")
+        self.assertEqual(galet.source, MessageChat.Source.REGLES)
+        self.assertIn("Mal dormir", galet.contenu)
+
+    @mock.patch("chatbot.ia.OpenAI")
+    def test_crise_n_appelle_jamais_l_ia(self, OpenAI):
+        _, galet, _ = moteur.traiter(self.etu, "je veux mourir")
+        OpenAI.assert_not_called()
+        self.assertEqual(galet.source, MessageChat.Source.CRISE)
+
+    @mock.patch("chatbot.ia.OpenAI")
+    def test_marqueur_rdv_et_markdown_nettoyes(self, OpenAI):
+        OpenAI.return_value.chat.completions.create.return_value = reponse_api(
+            "**Ce que tu vis compte.**\n- Parles-en au psychiatre. [RDV]")
+        _, galet, reponse = moteur.traiter(self.etu, "ça ne va pas depuis des semaines")
+        self.assertTrue(reponse.proposer_rdv)
+        self.assertEqual(galet.contenu, "Ce que tu vis compte.\nParles-en au psychiatre.")
+
+    @override_settings(CHATBOT_FOURNISSEURS=[{"nom": "groq", "cle": "", "url": "x", "modele": "m"}])
+    @mock.patch("chatbot.ia.OpenAI")
+    def test_sans_cle_pas_d_appel(self, OpenAI):
+        _, galet, _ = moteur.traiter(self.etu, "je stresse")
+        OpenAI.assert_not_called()
+        self.assertEqual(galet.source, MessageChat.Source.REGLES)

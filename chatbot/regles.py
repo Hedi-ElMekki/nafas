@@ -186,7 +186,8 @@ def reponse_rdv(etudiant, ctx):
 
 
 def reponse_salutation(etudiant, ctx):
-    return Reponse(f"Salut {etudiant.first_name}. Qu'est-ce qui te pèse aujourd'hui ?", SUGGESTIONS)
+    # Pas de prénom : les réponses de Galet font partie de l'historique envoyé à l'IA
+    return Reponse("Salut, je suis content de te lire. Qu'est-ce qui te pèse aujourd'hui ?", SUGGESTIONS)
 
 
 def reponse_merci(etudiant, ctx):

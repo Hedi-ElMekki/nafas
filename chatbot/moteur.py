@@ -5,14 +5,14 @@ Chef d'orchestre du chatbot : décide QUI répond à un message.
           │
           ├── 1. détection de crise (règles) ──> oui : message de crise fixe (aucune IA)
           │
-          ├── 2. IA (Groq, puis Gemini)       ──> étape 6
+          ├── 2. IA (Groq, puis Gemini)       ──> si une IA répond
           │
           └── 3. moteur à règles              ──> toujours disponible, hors ligne
 
 Les deux messages (étudiant et Galet) sont enregistrés, chiffrés.
 """
 
-from . import crise, regles
+from . import crise, ia, regles
 from .models import MessageChat
 
 LONGUEUR_MAX = 1000
@@ -33,8 +33,17 @@ def traiter(etudiant, texte):
         )
         source = MessageChat.Source.CRISE
     else:
-        reponse = regles.repondre(etudiant, texte)
-        source = MessageChat.Source.REGLES
+        resultat_ia = ia.repondre(etudiant)
+        if resultat_ia:
+            texte_ia, proposer_rdv, _ = resultat_ia
+            # Suggestions de relance : celles du thème détecté par les règles
+            suggestions = regles.repondre(etudiant, texte).suggestions
+            reponse = regles.Reponse(texte_ia, suggestions, proposer_rdv)
+            source = MessageChat.Source.IA
+        else:
+            # Repli automatique : aucune IA disponible (hors ligne, quota, pas de clé…)
+            reponse = regles.repondre(etudiant, texte)
+            source = MessageChat.Source.REGLES
 
     reponse_galet = MessageChat.objects.create(
         etudiant=etudiant, auteur=MessageChat.Auteur.GALET, contenu=reponse.texte,
