@@ -26,3 +26,6 @@ Cahier des charges_*.pdf
 .vscode/
 .idea/
 .DS_Store
+
+# Livrables générés (archive, présentation exportée)
+livrables/*.zip

@@ -1,0 +1,10 @@
+stateDiagram-v2
+  direction LR
+  [*] --> en_attente : l'étudiant demande un créneau libre
+  en_attente --> confirme : le psychiatre confirme
+  en_attente --> refuse : le psychiatre refuse
+  en_attente --> annule : étudiant ou psychiatre
+  confirme --> annule : avant l'heure du RDV
+  refuse --> [*] : créneau de nouveau libre
+  annule --> [*] : créneau de nouveau libre
+  confirme --> [*] : séance (note privée possible)

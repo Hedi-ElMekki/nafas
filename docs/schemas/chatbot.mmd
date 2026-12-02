@@ -1,0 +1,11 @@
+flowchart TD
+  M["Message de l'étudiant<br/>(enregistré chiffré)"] --> D{"Détection de crise<br/>par règles<br/>FR · EN · derja · arabe"}
+  D -- "oui" --> CR["Message de crise fixe<br/>5 numéros cliquables<br/>bouton Rendez-vous<br/><b>aucune IA appelée</b>"]
+  D -- "non" --> G{"Groq répond<br/>en moins de 15 s ?"}
+  G -- "oui" --> IA["Réponse IA<br/>planning réel, sans nom ni e-mail"]
+  G -- "non" --> GM{"Gemini répond ?"}
+  GM -- "oui" --> IA
+  GM -- "non : hors ligne, quota…" --> R["Moteur à règles<br/>mots-clés + vrais créneaux libres"]
+  CR --> SAVE["Réponse enregistrée chiffrée<br/>et affichée (HTMX)"]
+  IA --> SAVE
+  R --> SAVE

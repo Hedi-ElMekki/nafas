@@ -1,0 +1,25 @@
+flowchart LR
+  subgraph Client["Navigateur (ordinateur ou téléphone)"]
+    UI["Pages HTML<br/>Bootstrap 5 · HTMX<br/>police et charte Nafas"]
+  end
+  subgraph Serveur["Serveur Django 5.2 — architecture MVT"]
+    MW["Middlewares<br/>sécurité · session · CSRF · WhiteNoise"]
+    URL["urls.py<br/>routes"]
+    V["Vues<br/>+ contrôle des rôles"]
+    F["Formulaires<br/>validation serveur"]
+    S["Services<br/>règles métier"]
+    T["Templates<br/>gabarits HTML"]
+    M["Modèles / ORM<br/>+ champs chiffrés"]
+    C["Chatbot<br/>crise → IA → règles"]
+  end
+  DB[("SQLite<br/>db.sqlite3")]
+  G["Groq<br/>gpt-oss-120b"]
+  GM["Google Gemini<br/>flash-lite"]
+  UI -- "requête HTTP + jeton CSRF" --> MW --> URL --> V
+  V --> F
+  V --> S --> M
+  V --> T -- "HTML" --> UI
+  V --> C
+  M <--> DB
+  C -- "API (principal)" --> G
+  C -. "secours" .-> GM

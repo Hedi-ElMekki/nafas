@@ -277,7 +277,8 @@ details.jour[open] > summary::after { transform: rotate(180deg); }
 .etiquette-crise { color: var(--nafas-corail); font-weight: 500; letter-spacing: .04em; text-transform: uppercase; font-size: .85rem; }
 .numero-crise { display: flex; align-items: center; gap: .75rem; min-height: 48px; padding: .6rem .9rem; border-radius: 14px; background: #F6DED8; color: #5E2216; text-decoration: none; }
 .numero-crise:hover { background: #F0CFC6; color: #5E2216; }
-.numero-crise strong { font-size: 1.1rem; letter-spacing: .02em; }
+.numero-crise strong { font-size: 1.1rem; letter-spacing: .02em; white-space: nowrap; }  /* un numéro ne se coupe jamais */
+.numero-crise span { min-width: 0; }
 
 /* Bulles et suggestions (styles de la charte, repris dans l'application) */
 .bulle { padding: .75rem 1rem; border-radius: 20px; line-height: 1.5; }

@@ -1,0 +1,62 @@
+erDiagram
+  UTILISATEUR ||--o{ CRENEAU : "propose (psychiatre)"
+  UTILISATEUR ||--o{ RENDEZ_VOUS : "demande (étudiant)"
+  CRENEAU ||--o{ RENDEZ_VOUS : "concerne"
+  UTILISATEUR ||--o{ NOTIFICATION : "reçoit"
+  UTILISATEUR ||--o{ COURS : "suit (étudiant)"
+  UTILISATEUR ||--o{ EXAMEN : "passe (étudiant)"
+  UTILISATEUR ||--o{ MESSAGE_CHAT : "échange (étudiant)"
+  UTILISATEUR {
+    int id PK
+    string email UK
+    string password "haché PBKDF2"
+    string first_name
+    string last_name
+    string role "etudiant | psychiatre"
+    datetime consentement_le
+  }
+  CRENEAU {
+    int id PK
+    int psychiatre_id FK
+    datetime debut "unique par psychiatre"
+    datetime fin
+    bool bloque
+  }
+  RENDEZ_VOUS {
+    int id PK
+    int etudiant_id FK
+    int creneau_id FK
+    string statut "en_attente | confirme | refuse | annule"
+    text note_privee "CHIFFRÉE"
+    datetime cree_le
+  }
+  NOTIFICATION {
+    int id PK
+    int destinataire_id FK
+    string message
+    bool lue
+  }
+  COURS {
+    int id PK
+    int etudiant_id FK
+    int jour "0 lundi … 5 samedi"
+    time heure_debut
+    time heure_fin
+    string matiere
+    string salle
+  }
+  EXAMEN {
+    int id PK
+    int etudiant_id FK
+    string matiere
+    date date
+    time heure
+  }
+  MESSAGE_CHAT {
+    int id PK
+    int etudiant_id FK
+    string auteur "etudiant | galet"
+    text contenu "CHIFFRÉ"
+    string source "ia | regles | crise"
+    bool crise
+  }

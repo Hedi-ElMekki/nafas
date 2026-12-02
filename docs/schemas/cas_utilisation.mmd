@@ -1,0 +1,19 @@
+flowchart TB
+  E(["Étudiant"]) --> SE
+  P(["Psychiatre"]) --> SP
+  A(["Administrateur"]) --> SA
+  subgraph SE["Espace étudiant"]
+    direction TB
+    U1["S'inscrire (consentement)<br/>se connecter"] ~~~ U2["Parler à Galet (chatbot)"] ~~~ U3["Demander / annuler un RDV"] ~~~ U4["Gérer cours et examens (CRUD)"] ~~~ U5["Effacer sa conversation<br/>supprimer son compte"]
+  end
+  subgraph SP["Espace psychiatre"]
+    direction TB
+    U6["Ouvrir / bloquer des créneaux<br/>(une heure ou une journée)"] ~~~ U7["Confirmer / refuser / annuler"] ~~~ U8["Rédiger des notes<br/>privées chiffrées"]
+  end
+  subgraph SA["Administration Django"]
+    direction TB
+    U9["Gérer les comptes"]
+  end
+  CR["Protocole de crise<br/>numéros d'urgence"]
+  U2 -. "détresse détectée" .-> CR
+  U3 -. "notification" .-> U7
