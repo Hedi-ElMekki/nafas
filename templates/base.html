@@ -45,7 +45,8 @@
       {% endif %}
 
       {% if user.is_authenticated %}
-        <span class="d-none d-lg-inline texte-doux small">{{ user.first_name }}</span>
+        <a class="btn btn-lien btn-sm text-decoration-none" href="{% url 'comptes:compte' %}" {% if request.resolver_match.view_name == "comptes:compte" %}aria-current="page"{% endif %}>
+          <i class="bi bi-person-circle" aria-hidden="true"></i><span class="d-none d-sm-inline">Mon compte</span><span class="visually-hidden d-sm-none">Mon compte</span></a>
         <form method="post" action="{% url 'comptes:deconnexion' %}" class="m-0">
           {% csrf_token %}
           <button type="submit" class="btn btn-secondaire btn-sm">

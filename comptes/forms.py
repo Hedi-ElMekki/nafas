@@ -11,6 +11,7 @@ from django.contrib.auth import password_validation
 from django.contrib.auth.forms import AuthenticationForm
 from django.utils import timezone
 
+from . import limitation
 from .models import Utilisateur
 
 
@@ -143,3 +144,56 @@ class ConnexionForm(StyleNafasMixin, AuthenticationForm):
 
     def clean_username(self):
         return self.cleaned_data["username"].strip().lower()
+
+    def clean(self):
+        """Ajoute le blocage temporaire après plusieurs échecs (force brute)."""
+        email = self.cleaned_data.get("username")
+        if email and limitation.est_bloque(email):
+            # On ne vérifie même pas le mot de passe tant que le compte est bloqué
+            raise forms.ValidationError(
+                f"Trop de tentatives de connexion. Pour ta sécurité, réessaie dans "
+                f"{limitation.DUREE_BLOCAGE // 60} minutes.",
+                code="bloque",
+            )
+        try:
+            donnees = super().clean()
+        except forms.ValidationError:
+            if email:
+                restantes = limitation.MAX_ECHECS - limitation.enregistrer_echec(email)
+                if 0 < restantes <= 2:
+                    # Prévenir avant le blocage plutôt qu'après (NN/g : prévention des erreurs)
+                    raise forms.ValidationError(
+                        f"E-mail ou mot de passe incorrect. Encore {restantes} essai{'s' if restantes > 1 else ''} "
+                        f"avant un blocage de {limitation.DUREE_BLOCAGE // 60} minutes.",
+                        code="invalid_login",
+                    )
+            raise
+        limitation.reinitialiser(email)
+        return donnees
+
+
+class SuppressionCompteForm(StyleNafasMixin, forms.Form):
+    """Étape volontairement « inhabituelle » avant une action très grave et
+    irréversible : retaper son e-mail et son mot de passe (NN/g : Confirmation Dialogs)."""
+
+    email = forms.EmailField(label="Ton adresse e-mail",
+                             error_messages={"required": "Retape ton adresse e-mail pour confirmer."})
+    password = forms.CharField(label="Ton mot de passe", strip=False, widget=forms.PasswordInput(
+        attrs={"autocomplete": "current-password"}),
+        error_messages={"required": "Indique ton mot de passe pour confirmer."})
+
+    def __init__(self, *args, utilisateur, **kwargs):
+        self.utilisateur = utilisateur
+        super().__init__(*args, **kwargs)
+
+    def clean_email(self):
+        email = self.cleaned_data["email"].strip().lower()
+        if email != self.utilisateur.email.lower():
+            raise forms.ValidationError("Cette adresse ne correspond pas à ton compte.")
+        return email
+
+    def clean_password(self):
+        mot_de_passe = self.cleaned_data["password"]
+        if not self.utilisateur.check_password(mot_de_passe):
+            raise forms.ValidationError("Mot de passe incorrect.")
+        return mot_de_passe

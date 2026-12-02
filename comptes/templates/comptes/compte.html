@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block titre %}Mon compte{% endblock %}
+{% block contenu %}
+<div class="container py-4 py-md-5" style="max-width:760px">
+  <h1 class="mb-4">Mon compte</h1>
+
+  <div class="carte mb-4">
+    <p class="etiquette mb-2">Mes informations</p>
+    <div class="ligne"><span class="texte-doux" style="min-width:8rem">Nom</span>{{ user.get_full_name }}</div>
+    <div class="ligne"><span class="texte-doux" style="min-width:8rem">E-mail</span>{{ user.email }}</div>
+    <div class="ligne"><span class="texte-doux" style="min-width:8rem">Rôle</span>{{ user.get_role_display }}</div>
+    {% if user.consentement_le %}
+      <div class="ligne"><span class="texte-doux" style="min-width:8rem">Consentement</span>donné le {{ user.consentement_le|date:"j F Y" }}</div>
+    {% endif %}
+  </div>
+
+  {% if user.est_etudiant %}
+    <div class="carte">
+      <p class="etiquette mb-2">Mes données</p>
+      <div class="ligne">
+        <div class="me-auto"><div class="fw-medium">Conversation avec Galet</div>
+          <div class="texte-doux small">{{ nb_messages }} message{{ nb_messages|pluralize }}, chiffré{{ nb_messages|pluralize }}.</div></div>
+        {% if nb_messages %}<a class="btn btn-secondaire btn-sm" href="{% url 'chatbot:effacer' %}">Effacer la conversation</a>{% endif %}
+      </div>
+      <div class="ligne">
+        <div class="me-auto"><div class="fw-medium">Supprimer mon compte</div>
+          <div class="texte-doux small">Supprime définitivement ton compte, ton planning, tes rendez-vous et tes messages.</div></div>
+        <a class="btn btn-secondaire btn-sm link-danger" href="{% url 'comptes:supprimer_compte' %}">Supprimer mon compte</a>
+      </div>
+    </div>
+  {% else %}
+    <p class="texte-doux">Pour modifier ou supprimer un compte psychiatre, contactez l'administration de l'institut.</p>
+  {% endif %}
+  <p class="mt-4"><a href="{% url 'comptes:confidentialite' %}">Comment Nafas protège tes données</a></p>
+</div>
+{% endblock %}

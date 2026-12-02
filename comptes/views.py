@@ -7,7 +7,7 @@ les modèles et les formulaires, puis renvoie un gabarit (template) rendu.
 """
 
 from django.contrib import messages
-from django.contrib.auth import login
+from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView, LogoutView
 from django.shortcuts import redirect, render
@@ -17,7 +17,8 @@ from planning.services import examens_a_venir
 from rendezvous import services
 from rendezvous.models import Creneau, RendezVous
 
-from .forms import ConnexionForm, InscriptionForm
+from .decorateurs import role_requis
+from .forms import ConnexionForm, InscriptionForm, SuppressionCompteForm
 
 
 def accueil(request):
@@ -78,3 +79,40 @@ def tableau_de_bord(request):
 
 def confidentialite(request):
     return render(request, "comptes/confidentialite.html")
+
+
+@login_required
+def compte(request):
+    """Mon compte : informations et gestion des données personnelles."""
+    return render(request, "comptes/compte.html", {
+        "nb_messages": request.user.messages_chat.count() if request.user.est_etudiant else 0,
+    })
+
+
+@role_requis("etudiant")
+def supprimer_compte(request):
+    """Suppression définitive du compte et de TOUTES ses données (droit à l'effacement).
+    Les données liées (cours, examens, messages, rendez-vous, notifications) sont
+    supprimées en cascade par la base de données (on_delete=CASCADE)."""
+    utilisateur = request.user
+    form = SuppressionCompteForm(request.POST or None, utilisateur=utilisateur)
+    if request.method == "POST" and form.is_valid():
+        # Le psychiatre est prévenu des rendez-vous à venir qui disparaissent
+        a_venir = RendezVous.objects.filter(
+            etudiant=utilisateur, statut__in=RendezVous.STATUTS_ACTIFS, creneau__debut__gt=timezone.now()
+        ).select_related("creneau__psychiatre")
+        for rdv in a_venir:
+            services.notifier(
+                rdv.creneau.psychiatre,
+                f"Le rendez-vous du {services.formater(rdv.creneau.debut)} est annulé : l'étudiant a supprimé son compte.",
+            )
+        logout(request)
+        utilisateur.delete()
+        messages.success(request, "Ton compte et toutes tes données ont été supprimés. Prends soin de toi.")
+        return redirect("comptes:accueil")
+    return render(request, "comptes/supprimer_compte.html", {"form": form})
+
+
+def erreur_csrf(request, reason=""):
+    """Jeton CSRF absent ou expiré : message compréhensible au lieu de l'erreur technique."""
+    return render(request, "403_csrf.html", status=403)

@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load static %}
+{% block titre %}Page introuvable{% endblock %}
+{% block contenu %}
+<div class="container py-5"><div class="carte etat-vide mx-auto" style="max-width:560px">
+  <img src="{% static 'nafas/img/galet-pensif.svg' %}" alt="">
+  <h1 class="h3">Cette page n'existe pas</h1>
+  <p class="texte-doux">Le lien est peut-être ancien, ou la page a été supprimée.</p>
+  <a class="btn btn-primary" href="/">Retour à l'accueil</a>
+</div></div>
+{% endblock %}

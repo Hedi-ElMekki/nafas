@@ -145,10 +145,33 @@ SESSION_COOKIE_AGE = 2 * 60 * 60          # 2 heures
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 SESSION_COOKIE_HTTPONLY = True            # cookie inaccessible au JavaScript
 
-# En ligne (DEBUG=False), les cookies ne circulent qu'en HTTPS
+# --- Sécurité en ligne (DEBUG=False) ---------------------------------------------------------
+# En local (DEBUG=True), ces réglages sont désactivés pour pouvoir travailler en HTTP.
 if not DEBUG:
-    SESSION_COOKIE_SECURE = True
+    SESSION_COOKIE_SECURE = True          # cookies envoyés uniquement en HTTPS
     CSRF_COOKIE_SECURE = True
+    SECURE_SSL_REDIRECT = env_bool("DJANGO_SSL_REDIRECT", True)        # HTTP -> HTTPS
+    # HSTS : le navigateur n'utilisera plus que HTTPS pour ce site (durée en secondes)
+    SECURE_HSTS_SECONDS = int(env("DJANGO_HSTS_SECONDS", "3600"))
+    # Pas d'« includeSubDomains » ni de « preload » : sur un sous-domaine d'hébergeur
+    # (ex. nafas.pythonanywhere.com), on ne contrôle pas les autres sous-domaines.
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = False
+    SILENCED_SYSTEM_CHECKS = ["security.W005", "security.W021"]
+    # Derrière l'hébergeur, HTTPS est terminé par un proxy qui l'indique dans cet en-tête
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+# Origines autorisées pour les formulaires en HTTPS (ex. https://nafas.pythonanywhere.com)
+CSRF_TRUSTED_ORIGINS = [o.strip() for o in env("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",") if o.strip()]
+
+# Protections actives en permanence (valeurs explicites pour la lisibilité)
+X_FRAME_OPTIONS = "DENY"                       # interdit d'afficher Nafas dans une iframe (clickjacking)
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "same-origin"
+CSRF_COOKIE_HTTPONLY = True                    # le jeton est lu dans la page (HTMX), pas dans le cookie
+CSRF_FAILURE_VIEW = "comptes.views.erreur_csrf"  # page « session expirée » lisible
+
+# Cache en mémoire : utilisé pour compter les échecs de connexion
+CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
 
 
 # --- Langues et fuseau horaire --------------------------------------------------

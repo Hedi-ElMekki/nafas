@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block titre %}Supprimer mon compte{% endblock %}
+{% block contenu %}
+<div class="container py-4 py-md-5" style="max-width:560px">
+  <a href="{% url 'comptes:compte' %}" class="d-inline-flex align-items-center gap-1 mb-3"><i class="bi bi-arrow-left" aria-hidden="true"></i>Retour à mon compte</a>
+  <div class="carte">
+    <h1 class="h3">Supprimer définitivement ton compte ?</h1>
+    <p>Seront supprimés : ton compte, ton planning, tes examens, tes rendez-vous et toute ta conversation avec Galet.
+      Si tu as un rendez-vous à venir, le psychiatre sera prévenu de son annulation.</p>
+    <p class="fw-medium">Cette action ne peut pas être défaite.</p>
+    {% include "includes/resume_erreurs.html" %}
+    <form method="post" novalidate data-attente>
+      {% csrf_token %}
+      <p class="small texte-doux">Pour confirmer, retape ton adresse e-mail et ton mot de passe.</p>
+      {% include "includes/champ.html" with champ=form.email %}
+      {% include "includes/champ.html" with champ=form.password %}
+      <div class="d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-danger"><span class="spinner-border" aria-hidden="true"></span>Supprimer mon compte</button>
+        <a class="btn btn-secondaire" href="{% url 'comptes:compte' %}">Garder mon compte</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load static %}
+{% block titre %}Accès refusé{% endblock %}
+{% block contenu %}
+<div class="container py-5"><div class="carte etat-vide mx-auto" style="max-width:560px">
+  <img src="{% static 'nafas/img/galet-pensif.svg' %}" alt="">
+  <h1 class="h3">Cette page n'est pas accessible avec ton compte</h1>
+  <p class="texte-doux">Chaque rôle (étudiant, psychiatre) a ses propres pages.</p>
+  <a class="btn btn-primary" href="/">Retour à l'accueil</a>
+</div></div>
+{% endblock %}
